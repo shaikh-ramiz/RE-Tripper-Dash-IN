@@ -33,7 +33,9 @@ class FitTabTest {
     @Test
     fun `the panel opens on the saved choice, saves a tap, and has no switch any more`() {
         val panel = File("src/main/java/com/reau/app/ui/FitPanel.kt").readText()
-        assertTrue("val tab = if (s.autoCrop) looked else FitTab.of(s.fixedCrop)" in panel)
+        // The rule is [FitTab.inForce]: the tab looked at with the automatic crop in effect, else the saved choice (with maps only, the navigation's).
+        assertTrue("val tab = FitTab.inForce(s, looked)" in panel)
+        assertTrue("if (s.autoCropInEffect) looked else of(s.fixedCropInEffect)" in panel)
         assertTrue("if (s.autoCrop) looked = to else change(s.copy(fixedCrop = to.crop))" in panel)
         assertTrue("FitBlocks(tab, onTab, s, change)" in panel)
         // The switch is in the settings' group "Avançado" (22/12/2026): the screen neither draws it nor writes it.

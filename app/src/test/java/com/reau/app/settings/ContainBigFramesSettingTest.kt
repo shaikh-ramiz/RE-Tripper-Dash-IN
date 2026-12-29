@@ -41,13 +41,13 @@ class ContainBigFramesSettingTest {
         val stored = KeystoreBackedPrefsTest.FakePrefs()
         SettingsStore(stored).save(on.sanitized(debugBuild = false))
         assertEquals("a release stores the rider's choice", true, stored.map["contain_big_frames"])
-        assertTrue(SettingsStore(stored).load().containBigFramesInUse())
+        assertTrue("with maps only off", SettingsStore(stored).load().copy(mapsOnly = false).containBigFramesInUse())
         val release = KeystoreBackedPrefsTest.FakePrefs()
         SettingsStore(release).save(off.sanitized(debugBuild = false))
         assertEquals(false, release.map["contain_big_frames"])
         assertTrue(
             "the only source of the in-use answer is the switch",
-            File("src/main/java/com/reau/app/settings/REauSettings.kt").readText().contains("fun containBigFramesInUse(): Boolean = containBigFrames"),
+            File("src/main/java/com/reau/app/settings/REauSettings.kt").readText().contains("fun containBigFramesInUse(): Boolean = containBigFramesInEffect"),
         )
     }
 

@@ -40,7 +40,7 @@ class StrongerVideoSettingTest {
     fun `a release follows the rider's choice, and off the video is exactly the one of always - the governor's and the encoder's numbers are the 0-4-1 ones`() {
         // The key stored on is used in every build (it was forced off in a release until 18/12/2026) ...
         val stored = KeystoreBackedPrefsTest.FakePrefs().also { it.edit().putBoolean("stronger_video", true).apply() }
-        assertTrue(SettingsStore(stored).load().strongerVideoInUse())
+        assertTrue("with maps only off", SettingsStore(stored).load().copy(mapsOnly = false).strongerVideoInUse())
         assertEquals(listOf(4, 512_000), on.sanitized(debugBuild = false).let { listOf(it.fpsCeiling, it.streamBitrateBps) })
         // ... and off, in either build and either pace, the profiles, the settings' ceiling and bitrate, the stream's settings and the governor are the ones a release always had.
         val off = REauSettings.defaultsOf(debugBuild = false)
@@ -61,7 +61,7 @@ class StrongerVideoSettingTest {
         assertEquals(400_000, governor.activeBitrateBps)
         assertTrue(
             "the in-use answer is the rider's switch and nothing else",
-            File("src/main/java/com/reau/app/settings/REauSettings.kt").readText().contains("fun strongerVideoInUse(): Boolean = strongerVideo"),
+            File("src/main/java/com/reau/app/settings/REauSettings.kt").readText().contains("fun strongerVideoInUse(): Boolean = strongerVideoInEffect"),
         )
     }
 

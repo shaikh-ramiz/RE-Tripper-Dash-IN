@@ -5,6 +5,7 @@ import com.reau.app.aa.AaScreen
 import com.reau.app.settings.Fit
 import com.reau.app.settings.FitDefaults
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.autoCropInEffect
 
 /** The counters of a fit, in the order the fit shows them: the crop's size and place, or the picture's move. */
 internal enum class FitControl {
@@ -77,7 +78,7 @@ internal object FitAssistant {
      */
     fun navigationNote(s: REauSettings, screen: AaScreen): Int? = when {
         navigationShown(s.cropScreen(screen)) -> null
-        s.autoCrop -> R.string.fit_assistant_no_nav
+        s.autoCropInEffect -> R.string.fit_assistant_no_nav
         else -> R.string.fit_assistant_pick_nav
     }
 

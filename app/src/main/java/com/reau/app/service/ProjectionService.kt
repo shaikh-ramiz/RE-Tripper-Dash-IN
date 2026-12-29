@@ -29,6 +29,7 @@ import com.reau.app.settings.REauSettings
 import com.reau.app.settings.SettingsInUse
 import com.reau.app.util.DiagnosticsExport
 import com.reau.app.settings.SettingsStore
+import com.reau.app.settings.holdsStartLine
 import com.reau.app.video.FrameFit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -501,11 +502,13 @@ class ProjectionService : Service() {
         worker.execute { runCatching { SettingsStore.open(this).load() } }
         controller = ProjectionController(
             Ports(), ::log,
-            onNoDashStop = { minutes -> ProjectionNotification.showStoppedNoDash(this, minutes) },
+            onNoDashStop = { minutes, remind -> ProjectionNotification.showStoppedNoDash(this, minutes, remind = remind) },
             onNoPodStop = { minutes -> ProjectionNotification.showStoppedNoDash(this, minutes, pod = true) },
             noDashStopMs = { SettingsStore.open(this).load().noDashStopMinutes * MS_PER_MINUTE },
             quietGraceMs = { com.reau.app.dash.QuietGrace.shared.remainingMs() },
             riderSignMs = { PodRiderSigns.shared.look(this) },
+            mapsOnly = { SettingsStore.open(this).load().mapsOnly },
+            onServerReminder = { ProjectionNotification.showServerReminder(this) },
             onChange = { state ->
                 publish {
                     countDash(current.value.dash, state.dash)
@@ -910,6 +913,7 @@ class ProjectionService : Service() {
             }
             val inUse = SettingsStore.open(this@ProjectionService).load().sanitized()
             RideDiagnostics.log("settings", SettingsInUse.line(inUse))
+            inUse.holdsStartLine()?.let { RideDiagnostics.log("settings", it) }
             // Only the dash mode reads calls (the Tripper Pod has no joystick, the card mode no Android Auto), so only it says whether the phone permissions are there.
             val dashMode = !controller.state.podMode && !controller.state.card
             if (dashMode) RideDiagnostics.log("settings", PhoneAsk.line(inUse.answerCalls, PhoneCalls(this@ProjectionService).permitted()))

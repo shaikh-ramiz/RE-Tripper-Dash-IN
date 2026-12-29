@@ -103,7 +103,9 @@ class AaScreenDefaultsTest {
         // The apps' fit is flattened in the settings (fit, crop, place, move): the table covers it whole as "appsFit".
         val derived = setOf("mapping", "navMapping", "content", "withAppsFit", "copy", "fit", "cropPercent", "cropX", "cropY", "moveX", "moveY", "frameSize",
             // Read only to tell the side of the road for the navigation tab's "Voltar ao padrão" (LeftHandNavFit.knownSide); the screen has no control for it.
-            "drivingSideMode")
+            "drivingSideMode",
+            // Read only to draw the panel without its tabs; the switch is in the settings, not on this screen.
+            "mapsOnly")
         val missing = used - expected.keys - derived
         assertEquals("settings the screen uses and the table does not cover: $missing", emptySet<String>(), missing)
         assertTrue("the guard found only $used", used.size >= 10)

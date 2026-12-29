@@ -50,7 +50,10 @@ class AppDefaultsTest {
     @Test
     fun `an empty store loads the same, and the defaults are already sane`() {
         assertEquals(REauSettings.defaultsOf(debugBuild = false), REauSettings.defaultsOf(debugBuild = false).sanitized())
-        assertEquals(REauSettings.defaultsOf(debugBuild = false), SettingsStore(KeystoreBackedPrefsTest.FakePrefs(), debugBuild = false).load())
+        assertEquals(
+            REauSettings.defaultsOf(debugBuild = false).copy(mapsOnly = REauSettings.MAPS_ONLY_ON_NEW_INSTALL),
+            SettingsStore(KeystoreBackedPrefsTest.FakePrefs(), debugBuild = false).load(),
+        )
     }
 
     @Test

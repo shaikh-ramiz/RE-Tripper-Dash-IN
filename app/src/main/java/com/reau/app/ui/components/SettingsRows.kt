@@ -100,6 +100,15 @@ fun SwitchRow(
     )
 }
 
+/**
+ * A setting held at a fixed value: the title, the (i) and a line that says why, with no control, so a tap changes nothing. The title and the line are
+ * one node for a screen reader (tagged [tag]); the (i) stays its own. Not dimmed: the line has to be read.
+ */
+@Composable
+fun HeldRow(title: String, sub: String, tag: String, info: Info? = null, now: Boolean = false) {
+    SettingRow(title, sub, now, info, null, tag, Modifier, tag, trailing = {})
+}
+
 /** How faint a line that cannot be used is drawn. */
 private const val DISABLED_ALPHA = 0.45f
 

@@ -135,7 +135,7 @@ class AdvancedGroupTest {
         assertTrue(source, "ModeRow(Advanced.AUTO_CROP, Serves.DASH) { AutoCropSwitch(s, change, mode(Serves.DASH)) }," in source)
         val row = main("ui/SettingsNoDashStop.kt").substringAfter("internal fun AutoCropSwitch(").substringBefore("\n}\n")
         assertTrue(row, "val sub = if (s.autoCrop) R.string.auto_crop_on_sub else R.string.auto_crop_off_sub" in row)
-        assertTrue(row, "SettingSwitch(R.string.auto_crop_title, sub, R.string.auto_crop_info, s.autoCrop, Advanced.AUTO_CROP, now = true, mode = mode)" in row)
+        assertTrue(row, "R.string.auto_crop_title, sub, R.string.auto_crop_info, s.autoCrop, Advanced.AUTO_CROP, now = true, mode = mode," in row)
         assertTrue(row, "change(s.copy(autoCrop = it))" in row)
         for (folder in folders) assertFalse(folder, ExperimentalMark.marks(string(folder, "auto_crop_title")))
     }

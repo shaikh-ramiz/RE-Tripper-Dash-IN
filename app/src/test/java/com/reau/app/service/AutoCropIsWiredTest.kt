@@ -1,5 +1,6 @@
 package com.reau.app.service
 
+import com.reau.app.settings.fixedCropInEffect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,7 +22,7 @@ class AutoCropIsWiredTest {
     fun `off, nothing listens to the looks, and on again the listener is one made then`() {
         val follow = between("private fun followAutoCrop(", "\n    }\n")
         assertTrue(follow, "if (setup.card == null) watch.pin(settings.pinnedScreen)" in follow)
-        assertTrue(follow, "compositor.onLook = if (settings.autoCrop) pictureLooks(watch.epoch) else null" in follow)
+        assertTrue(follow, "compositor.onLook = if (settings.autoCropInEffect) pictureLooks(watch.epoch) else null" in follow)
         assertTrue("pinned before the listener takes the count", follow.indexOf("watch.pin(") < follow.indexOf("watch.epoch"))
         assertEquals("no other place listens", 1, Regex("""compositor\.onLook =""").findAll(sides).count())
         assertTrue("compositor.barJudge.tell(com.reau.app.aa.AaScreens.watch, look, now, com.reau.app.aa.AaApp.of(compositor.lookedScreen), since)" in sides)
@@ -34,7 +35,7 @@ class AutoCropIsWiredTest {
         assertTrue("the kept zoom from the start", init.indexOf("followAutoCrop(setup.settings)") < init.indexOf("shown.again()"))
         val start = between("override fun startAndroidAuto()", "override fun stopAndroidAuto()")
         assertTrue(start, "com.reau.app.aa.AaScreens.watch.pin(it.pinnedScreen)" in start && "sayAutoCrop(it)" in start)
-        assertTrue("the kept zoom from the start", start.indexOf("watch.pin(") < start.indexOf("if (!it.autoCrop) shown.again()"))
+        assertTrue("the kept zoom from the start", start.indexOf("watch.pin(") < start.indexOf("if (!it.autoCropInEffect) shown.again()"))
         assertTrue("after the start's reset", start.indexOf("projectionStarting()") < start.indexOf("watch.pin("))
     }
 
@@ -43,12 +44,12 @@ class AutoCropIsWiredTest {
         val retune = between("fun retune(settings: REauSettings) {", "fun newAndroidAutoSession(")
         val crop = retune.substringAfter("if (LiveTuning.Step.AUTO_CROP in steps) {").substringBefore("}")
         assertTrue(crop, "followAutoCrop(settings)" in crop && "sayAutoCrop(settings)" in crop)
-        val hold = "if (settings.autoCrop) com.reau.app.aa.AaScreens.cropHeld.value = before.fixedCrop.screen"
+        val hold = "if (settings.autoCropInEffect) com.reau.app.aa.AaScreens.cropHeld.value = before.fixedCropInEffect.screen"
         assertTrue("held before the screen is set free", hold in crop && crop.indexOf(hold) < crop.indexOf("followAutoCrop("))
         assertTrue("a change of the rider's reaches the session on its way", "Step.REFIT in steps) shown.changed(fitOf(settings))" in retune)
         assertTrue("tuned first", retune.indexOf("tuned = settings") < retune.indexOf("Step.AUTO_CROP"))
         assertTrue("the screen first", retune.indexOf("Step.AUTO_CROP") < retune.indexOf("Step.REFIT in steps"))
-        assertTrue("inTurn = { tuned?.autoCrop == false }," in sides)
+        assertTrue("inTurn = { tuned?.autoCropInEffect == false }," in sides)
         assertTrue("lastSent = { com.reau.app.aa.AaScreens.lastAppKey }," in sides)
         assertTrue("shown.await(fitOf(tuned ?: settings))" in sides)
         assertTrue("val mapping = shown.takeAwaited() ?: return" in sides)
@@ -57,10 +58,25 @@ class AutoCropIsWiredTest {
     }
 
     @Test
+    fun `MFIX-TC-37 a mode switched off holds the map's crop, not the saved tab's, until the picture reads`() {
+        val saved = com.reau.app.settings.REauSettings(mapsOnly = true, autoCrop = true, fixedCrop = com.reau.app.settings.FixedCrop.APPS)
+        assertEquals("what was on the dash", com.reau.app.aa.AaScreen.NAV, saved.fixedCropInEffect.screen)
+        assertTrue("cropHeld.value = before.fixedCropInEffect.screen" in sides)
+    }
+
+    @Test
+    fun `MFIX-TC-38 the crop log line says nav with mode on and the apps' tab saved`() {
+        val saved = com.reau.app.settings.REauSettings(mapsOnly = true, fixedCrop = com.reau.app.settings.FixedCrop.APPS)
+        assertEquals("nav", saved.fixedCropInEffect.name.lowercase())
+        val say = between("private fun sayAutoCrop(", "\n    }\n")
+        assertTrue(say, "settings.fixedCropInEffect.takeUnless" in say && "it.name.lowercase()" in say)
+    }
+
+    @Test
     fun `the log's line`() {
         val say = between("private fun sayAutoCrop(", "\n    }\n")
         assertTrue(say, "\"off, one crop for every screen: \${it.name.lowercase()}\"" in say)
-        assertTrue("the chosen tab, not the screen taken", "settings.fixedCrop.takeUnless { settings.autoCrop }" in say)
+        assertTrue("the chosen tab, not the screen taken", "settings.fixedCropInEffect.takeUnless { settings.autoCropInEffect }" in say)
         assertTrue(say, "\"aa-screen: automatic crop \${one ?: \"on, the picture says the screen\"}\"" in say)
     }
 }

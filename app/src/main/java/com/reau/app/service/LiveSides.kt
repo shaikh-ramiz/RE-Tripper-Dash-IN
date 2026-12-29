@@ -48,6 +48,8 @@ import com.reau.app.dash.nav.DrivingSide
 import com.reau.app.dash.nav.DrivingSideSource
 import com.reau.app.data.RideDiagnostics
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.autoCropInEffect
+import com.reau.app.settings.fixedCropInEffect
 import com.reau.app.settings.SettingsStore
 import com.reau.app.video.AaMargins
 import com.reau.app.stream.VideoLoop
@@ -140,6 +142,11 @@ internal class LiveSides(
         val ringStep: com.reau.app.dash.RingStepMemory? = null,
         /** Where the joystick's zoom is kept from one projection to the next; null in a test. */
         val zoomMemory: com.reau.app.video.ZoomMemory? = null,
+        /**
+         * The reading of calls that guards the map's down on the maps-only page ([com.reau.app.phone.CallPresence]), built once per projection when the joystick
+         * is wired. Without a phone behind it, calls cannot be read.
+         */
+        val callPresence: () -> (() -> com.reau.app.phone.Presence) = { { com.reau.app.phone.Presence.UNREADABLE } },
     ) {
         class Calls(
             val state: () -> CallState = { CallState.IDLE },
@@ -225,6 +232,7 @@ internal class LiveSides(
                     night = { isNightNow(context, SettingsStore.open(context).load()) },
                     thermalStatus = { phoneThermalStatus(context) },
                     calls = phoneCalls(context),
+                    callPresence = { com.reau.app.phone.CallPresence.forPhone(context)::read },
                     volume = com.reau.app.phone.PhoneVolume(com.reau.app.phone.AudioVolume(context)),
                     settings = settings,
                     phoneStatus = PhoneStatusReader(context)::read,
@@ -358,7 +366,7 @@ internal class LiveSides(
         screen = { com.reau.app.aa.AaScreens.watch.screen.value },
         app = { com.reau.app.aa.AaScreens.watch.app.value },
         log = { RideDiagnostics.log("dash", it) },
-        inTurn = { tuned?.autoCrop == false },
+        inTurn = { tuned?.autoCropInEffect == false },
         lastSent = { com.reau.app.aa.AaScreens.lastAppKey },
     )
 
@@ -525,6 +533,7 @@ internal class LiveSides(
     /** The fit [settings] ask for [screen], made for the area the stream really runs in. */
     private fun fitOf(settings: REauSettings, screen: com.reau.app.aa.AaScreen = com.reau.app.aa.AaScreens.cropScreen()): FrameFit.Mapping =
         inStreamArea(settings).mappingFor(screen)
+
     private val live = Live()
 
     /** A finger on the preview screen, scaled into the video and sent to Android Auto as a touch. */
@@ -769,6 +778,8 @@ internal class LiveSides(
             options = options.copy(onRepair = { needed -> report(ProjectionEvent.AndroidAutoRepair(needed)) })
             // The decoder draws into the compositor: when the compositor is the one stuck, the decoder's silence is not its own fault.
             options = options.copy(downstreamBusyMs = compositor::busyMs)
+            // Maps only: Android Auto is told where its cards may go, below what the dash shows.
+            options = options.copy(cardFrame = { tuned?.let { inStreamArea(it).cardFrame } })
             options = options.copy(onAudio = { pcm ->
                 if (soundHeard.add(pcm.stream)) RideDiagnostics.log("audio", "the first sound of ${pcm.stream} arrived: ${pcm.data.size} bytes")
                 val now = tuned
@@ -876,10 +887,14 @@ internal class LiveSides(
         // The dash's joystick drives Android Auto (keys and the wheel); every button is logged, known or not.
         // Gemini only where its microphone was given (the switch "Gemini pelo joystick").
         // The rider's joystick page, one tap one action; the calls on the same sides.
-        val joystick = JoystickMap(
-            bindings = JoystickBindings.decode(setup.settings?.joystick.orEmpty()),
+        lateinit var joystick: JoystickMap
+        joystick = JoystickMap(
+            bindings = setup.settings?.joystickPage ?: JoystickBindings.DEFAULT,
             assistant = setup.aaOptions.voice != null,
             callState = setup.calls.state,
+            // By the page in use, not the settings at the start: a mode switched during the projection is guarded with its page. The local, not the property:
+            // the init block makes this lambda before the property is written (LiveSidesInitOrderTest).
+            callPresence = com.reau.app.aa.mapsOnlyPageGuard({ joystick.bindings }, setup.callPresence()),
         ).also { this.joystick = it }
         // The info ring's switch on the dash's down button is the session's, and runs before the press reaches the map: under the volume lock it asks the map first.
         session.pressDropped = { code ->
@@ -894,7 +909,7 @@ internal class LiveSides(
             session.actionEcho = setup.settings.actionEcho
             legend.enabled = setup.settings.joystickLegend
             volumeCard.enabled = setup.settings.volumeCard
-            joystick.volumeLock.enabled = setup.settings.volumeCard
+            joystick.volumeLock.enabled = setup.settings.volumeLockOn
             callCardSwitch(setup.settings.callCard)
             session.maneuverCircleEnabled = setup.settings.maneuverRing
             session.ringCycleOn = setup.settings.infoRing
@@ -1022,9 +1037,9 @@ internal class LiveSides(
         val watch = com.reau.app.aa.AaScreens.watch
         // A projection with no Android Auto (the wallpaper) has no end that would take the pin back.
         if (setup.card == null) watch.pin(settings.pinnedScreen)
-        if (!settings.autoCrop) com.reau.app.aa.AaScreens.cropHeld.value = null
+        if (!settings.autoCropInEffect) com.reau.app.aa.AaScreens.cropHeld.value = null
         followBarMap()
-        compositor.onLook = if (settings.autoCrop) pictureLooks(watch.epoch) else null
+        compositor.onLook = if (settings.autoCropInEffect) pictureLooks(watch.epoch) else null
     }
 
     /** An Android Auto session is up: its version is read again, as it updates itself, and the ride log says which net reads. */
@@ -1052,7 +1067,7 @@ internal class LiveSides(
 
     /** The ride log's line of the automatic crop: at the start of each projection and at each change. */
     private fun sayAutoCrop(settings: REauSettings) {
-        val one = settings.fixedCrop.takeUnless { settings.autoCrop }?.let { "off, one crop for every screen: ${it.name.lowercase()}" }
+        val one = settings.fixedCropInEffect.takeUnless { settings.autoCropInEffect }?.let { "off, one crop for every screen: ${it.name.lowercase()}" }
         RideDiagnostics.log("aa-screen", "aa-screen: automatic crop ${one ?: "on, the picture says the screen"}")
     }
 
@@ -1127,7 +1142,7 @@ internal class LiveSides(
         // The end of the projection before took the rider's one screen with it ([com.reau.app.aa.AaScreens.projection]).
         tuned?.let {
             com.reau.app.aa.AaScreens.watch.pin(it.pinnedScreen)
-            if (!it.autoCrop) shown.again()
+            if (!it.autoCropInEffect) shown.again()
             sayAutoCrop(it)
         }
     }
@@ -1207,7 +1222,7 @@ internal class LiveSides(
         shown.remap(mapping)
     }
 
-    /** The joystick's zoom is for the navigation apps: on the menu or another app a step is not taken (the log says so). */
+    /** The joystick's zoom is for the navigation apps: on the menu or another app a step is not taken (the log says so). With the automatic crop off, every screen is taken for the map. */
     private fun zoomHere(what: String): Boolean {
         val screen = com.reau.app.aa.AaScreens.watch.crop.value
         if (com.reau.app.video.LiveZoom.appliesTo(screen)) return true
@@ -1714,7 +1729,7 @@ internal class LiveSides(
             // Before the fit: the new one is made for the screen in force from now.
             if (LiveTuning.Step.AUTO_CROP in steps) {
                 // On again: the crop on the glass stays until the picture says the screen, not the apps' for a screen not known yet.
-                if (settings.autoCrop) com.reau.app.aa.AaScreens.cropHeld.value = before.fixedCrop.screen
+                if (settings.autoCropInEffect) com.reau.app.aa.AaScreens.cropHeld.value = before.fixedCropInEffect.screen
                 followAutoCrop(settings)
                 sayAutoCrop(settings)
             }
@@ -1735,8 +1750,10 @@ internal class LiveSides(
             if (before.drivingSideMode != settings.drivingSideMode) drivingSide.refresh()
             if (LiveTuning.Step.NIGHT_NOW in steps) receiver?.let { r -> scope.launch { runCatching { r.setNight(setup.night()) } } }
             if (LiveTuning.Step.JOYSTICK in steps) {
-                val page = JoystickBindings.decode(settings.joystick)
+                val page = settings.joystickPage
                 joystick?.bindings = page
+                // Maps only turns the volume lock off; with it off this writes what the lock already has.
+                joystick?.volumeLock?.enabled = settings.volumeLockOn
                 session.zoomLabel = page.zoomControls
                 session.musicCardAllowed = page.mediaControls
                 session.infoRingPress = page.infoRingControl
@@ -1749,7 +1766,7 @@ internal class LiveSides(
             if (LiveTuning.Step.DASH_EXTRAS in steps) {
                 session.maneuverCircleEnabled = settings.maneuverRing
                 volumeCard.enabled = settings.volumeCard
-                joystick?.volumeLock?.enabled = settings.volumeCard
+                joystick?.volumeLock?.enabled = settings.volumeLockOn
                 callCardSwitch(settings.callCard)
                 session.ringCycleOn = settings.infoRing
                 session.infoInPlace = settings.infoRingInPlace
@@ -1764,6 +1781,7 @@ internal class LiveSides(
                 // With the network server on the dash is not looked for; off, it is again.
                 if (before.webView != settings.webView) report(ProjectionEvent.NetworkServer(settings.webView))
             }
+            receiver?.cardAreaChanged()
         }
 
         /** What Android Auto is told when a session begins: a new session, told the new values; the fit waits for it. */
@@ -1804,6 +1822,7 @@ internal class LiveSides(
                 val s = tuned
                 if (s != null && setup.card == null && started) {
                     RideDiagnostics.log("projection", "the stream runs in ${used.id}: the picture is fitted for it")
+                    receiver?.cardAreaChanged()
                     remap(fitOf(s))
                 }
             }

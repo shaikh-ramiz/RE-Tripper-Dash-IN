@@ -352,6 +352,8 @@ class SettingsStore(
             clearAaFocus = prefs.getBoolean(KEY_CLEAR_AA_FOCUS, defaults.clearAaFocus),
             dashMask = prefs.getBoolean(KEY_DASH_MASK, defaults.dashMask),
             spokenAlerts = prefs.getBoolean(KEY_SPOKEN_ALERTS, defaults.spokenAlerts),
+            // Not `defaults.mapsOnly`: the class's value is upstream's behaviour, a new install of this fork is maps only.
+            mapsOnly = prefs.getBoolean(KEY_MAPS_ONLY, REauSettings.MAPS_ONLY_ON_NEW_INSTALL),
             statsOverlay = prefs.getBoolean(KEY_STATS_OVERLAY, defaults.statsOverlay),
             statsX = prefs.getInt(KEY_STATS_X, defaults.statsX),
             statsY = prefs.getInt(KEY_STATS_Y, defaults.statsY),
@@ -501,6 +503,7 @@ class SettingsStore(
             putBoolean(KEY_CLEAR_AA_FOCUS, s.clearAaFocus)
             putBoolean(KEY_DASH_MASK, s.dashMask)
             putBoolean(KEY_SPOKEN_ALERTS, s.spokenAlerts)
+            putBoolean(KEY_MAPS_ONLY, s.mapsOnly)
             putBoolean(KEY_STATS_OVERLAY, s.statsOverlay)
             putInt(KEY_STATS_X, s.statsX)
             putInt(KEY_STATS_Y, s.statsY)
@@ -640,6 +643,7 @@ class SettingsStore(
         private const val KEY_DASH_CALLER = "dash_caller"
         private const val KEY_DASH_MASK = "dash_mask"
         private const val KEY_SPOKEN_ALERTS = "spoken_alerts"
+        private const val KEY_MAPS_ONLY = "maps_only"
         private const val KEY_STATS_OVERLAY = "stats_overlay"
         private const val KEY_STATS_X = "stats_x"
         private const val KEY_STATS_Y = "stats_y"

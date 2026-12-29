@@ -1062,6 +1062,17 @@
     <string name="spoken_alerts_title">Avisos hablados en el auricular</string>
     <string name="spoken_alerts_sub">Dice los avisos importantes en el auricular del casco</string>
     <string name="spoken_alerts">Dice los avisos importantes con la voz de Android, en el auricular del casco, como la voz de la navegación: el tablero que se fue o se trabó y volvió, el teléfono caliente, la batería baja y el Wi-Fi del teléfono apagado. Baja la música un instante mientras habla y nunca repite la misma frase en menos de un minuto. Viene apagado; las notificaciones aparecen de todos modos, y la voz depende del motor de voz del teléfono y de las voces instaladas.</string>
+    <string name="maps_only_title">Solo el mapa en el tablero</string>
+    <string name="maps_only_sub">El tablero muestra el mapa, con controles fijos en el joystick</string>
+    <string name="maps_only">Mantiene en el tablero el recorte del mapa, muestre lo que muestre Android Auto, y da al joystick controles fijos; en el modo mapa, una pulsación hacia abajo trae de vuelta el mapa, salvo durante una llamada (requiere los permisos de Teléfono, en la pantalla Permisos). REau también mantiene desactivados algunos ajustes de vídeo y actualización, conserva tus elecciones y te recuerda detener el servidor de unidad principal de Android Auto. El recorte, el joystick y la tasa de datos de vídeo cambian al instante; otros ajustes pueden esperar hasta que apagues y enciendas la proyección.</string>
+    <string name="held_by_maps_only">Desactivado mientras “%1$s” está activado. Tu elección se conserva.</string>
+    <string name="held_updates">REau no busca actualizaciones mientras “%1$s” está activado. Tu elección se conserva.</string>
+    <string name="joystick_maps_only">“%1$s” está activado. El joystick usa controles fijos; en el modo mapa, abajo abre el mapa. La página de abajo es la tuya y se usa cuando está desactivado.</string>
+    <string name="fit_maps_only">“%1$s” está activado, así que el recorte del mapa vale para todas las pantallas. Tu recorte para las demás pantallas se conserva.</string>
+    <string name="notif_title_stop_server">Detén el servidor de Android Auto</string>
+    <string name="notif_text_stop_server">El servidor de unidad principal de Android Auto sigue activo hasta que lo pares, reinicies el teléfono o se actualice Android Auto. Para pararlo: ajustes de Android Auto, ⋮ → Parar servidor unidad principal.</string>
+    <string name="fit_reset_text_maps">Esto borra tu ajuste de encaje, recorte, zoom y márgenes del mapa y vuelve a los valores de fábrica. El DPI no cambia. No se puede deshacer.</string>
+    <string name="fit_assistant_end_text_maps">Listo. El ajuste de la navegación ya está guardado. Compruébalo en el tablero con la moto parada. Para repetirlo, toca Asistente de ajuste; todos los controles siguen abajo.</string>
     <string name="voice_dash_gone">Tablero desconectado. Apaga la moto, espera 20 segundos y enciende.</string>
     <string name="voice_dash_back">Tablero de vuelta.</string>
     <string name="voice_phone_hot">Teléfono caliente. Sácalo del sol o del bolsillo cerrado.</string>

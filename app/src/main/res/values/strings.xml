@@ -1101,6 +1101,17 @@
     <string name="spoken_alerts_title">Spoken alerts in the headset</string>
     <string name="spoken_alerts_sub">Speaks the important alerts in the helmet headset</string>
     <string name="spoken_alerts">Speaks the important alerts with Android’s voice, in the helmet headset, like the navigation voice: the dash gone or stuck and back again, the phone hot, the battery low and the phone’s Wi-Fi off. It lowers the music for a moment while it speaks and never repeats the same phrase within a minute. Off by default; the notifications appear whatever you choose here, and the voice is up to the phone’s text-to-speech engine and its voices.</string>
+    <string name="maps_only_title">Maps only on the dash</string>
+    <string name="maps_only_sub">The dash shows the map, with fixed joystick controls</string>
+    <string name="maps_only">Keeps the map’s crop on the dash whatever Android Auto shows, and gives the joystick fixed controls; in map mode, one press down brings the map back, except during a call (this needs the Phone permissions, on the Permissions screen). REau also holds some video and update settings off, keeping your own choices, and reminds you to stop Android Auto’s head unit server. The crop, joystick and video data rate change at once; other settings may wait until you turn the projection off and on.</string>
+    <string name="held_by_maps_only">Off while “%1$s” is on. Your own choice is kept.</string>
+    <string name="held_updates">REau does not check for updates while “%1$s” is on. Your own choice is kept.</string>
+    <string name="joystick_maps_only">“%1$s” is on. The joystick uses fixed controls; in map mode, down opens the map. The page below is yours, used when it is off.</string>
+    <string name="fit_maps_only">“%1$s” is on, so the map’s crop is used on every screen. Your crop for the other screens is kept.</string>
+    <string name="notif_title_stop_server">Stop Android Auto’s server</string>
+    <string name="notif_text_stop_server">Android Auto’s head unit server stays on until you stop it, restart the phone or Android Auto updates. To stop it: Android Auto’s settings, ⋮ → Stop head unit server.</string>
+    <string name="fit_reset_text_maps">This erases your fit, crop, zoom and margins for the map and goes back to the factory values. The DPI does not change. It cannot be undone.</string>
+    <string name="fit_assistant_end_text_maps">Done. The navigation fit is already saved. Check it on the dash with the bike stopped. To do it again, tap Fit assistant; every control is still below.</string>
     <string name="voice_dash_gone">Dash disconnected. Turn the motorcycle off, wait 20 seconds, then on.</string>
     <string name="voice_dash_back">Dash is back.</string>
     <string name="voice_phone_hot">Phone is hot. Take it out of the sun or a closed pocket.</string>

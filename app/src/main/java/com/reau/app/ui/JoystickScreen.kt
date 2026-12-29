@@ -92,6 +92,8 @@ fun JoystickScreen(settings: REauSettings, onSettings: (REauSettings) -> Unit, o
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    // With maps only the fixed controls are in use; the page below stays the rider's own and editable.
+                    if (settings.mapsOnly) MapsOnlyNotice()
                     ProfileCard(profile, profileNames.getValue(profile), !profile.matches(settings.joystick)) { choosingProfile = true }
                     TabRail(
                         listOf(
@@ -160,6 +162,21 @@ fun JoystickScreen(settings: REauSettings, onSettings: (REauSettings) -> Unit, o
                 { picking = false },
             )
         }
+    }
+}
+
+/** The notice at the top of the page with maps only (tag `joystick_maps_only`): read first by a screen reader, with nothing to dismiss. */
+@Composable
+private fun MapsOnlyNotice() {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainer).border(1.dp, hairline(0.18f), shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp).testTag("joystick_maps_only"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        MsIcon(R.drawable.ic_ms_info, 22.dp, colors.onSurfaceVariant)
+        Text(mapsOnlyText(R.string.joystick_maps_only), style = MaterialTheme.typography.bodySmall, color = colors.onSurface)
     }
 }
 

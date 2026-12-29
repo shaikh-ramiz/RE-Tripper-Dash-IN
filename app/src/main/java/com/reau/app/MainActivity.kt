@@ -42,6 +42,7 @@ import com.reau.app.settings.PodNearbyAsk
 import com.reau.app.settings.REauSettings
 import com.reau.app.settings.SettingsStore
 import com.reau.app.settings.StartAsks
+import com.reau.app.update.UpdateNoticeAndroid
 import com.reau.app.ui.AaScreenMask
 import com.reau.app.ui.AndroidAutoScreen
 import com.reau.app.ui.MainExtras
@@ -685,7 +686,7 @@ class MainActivity : ComponentActivity() {
         store.run {
             save(com.reau.app.ui.keepPodOrientation(before, after, ProjectionService.projection.value.phase != Phase.STOPPED))
             load()
-        }.also { settingsChanged(before, it); dashSearch.afterSettings(before, it) }
+        }.also { settingsChanged(before, it); dashSearch.afterSettings(before, it); UpdateNoticeAndroid.followSwitch(this, before, it) }
 
     private fun toggle(p: Projection) {
         // The button is disabled meanwhile; this is the second guard against a start that would queue behind the stop.

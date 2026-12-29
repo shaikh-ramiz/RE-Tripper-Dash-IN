@@ -50,7 +50,8 @@ class AdvancedDefaultsTest {
         assertEquals(listOf(false, false, false, false), listOf(devLoaded.strongerVideo, devLoaded.containBigFrames, devLoaded.googleHeadUnit, devLoaded.resumeAfterKill))
         assertTrue("a key never stored starts on", devLoaded.quietReaction && devLoaded.reactToStalledOutput)
         val release = prefs("stronger_video" to true, "contain_big_frames" to true, "present_as_google_head_unit" to true)
-        val loaded = SettingsStore(release, debugBuild = false).load()
+        // maps only off: with it on, the three are held whatever is chosen (MapsOnlyHoldsTest)
+        val loaded = SettingsStore(release, debugBuild = false).load().copy(mapsOnly = false)
         assertEquals("a release follows the three shown", listOf(true, true, true), listOf(loaded.strongerVideo, loaded.containBigFrames, loaded.googleHeadUnit))
         assertTrue(loaded.strongerVideoInUse() && loaded.containBigFramesInUse() && loaded.aaConfig.googleHeadUnit)
         SettingsStore(release, debugBuild = false).save(loaded)
@@ -89,16 +90,16 @@ class AdvancedDefaultsTest {
         for (name in names) assertTrue(name, Regex("""val $name: Boolean = Advanced\.onByDefault\(\),""").containsMatchIn(source))
         assertTrue(source, "fun resumeAfterKillInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && resumeAfterKill" in source)
         assertTrue(source, "fun quietReactionInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && quietReaction" in source)
-        assertTrue(source, "fun stalledOutputReactionInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && reactToStalledOutput" in source)
-        assertTrue(source, "googleHeadUnit = googleHeadUnit," in source.substringAfter("val aaConfig: AaConfig get()"))
+        assertTrue(source, "fun stalledOutputReactionInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && reactToStalledOutputInEffect" in source)
+        assertTrue(source, "googleHeadUnit = googleHeadUnitInEffect," in source.substringAfter("val aaConfig: AaConfig get()"))
     }
 
     @Test
     fun `the two video keys are the rider's choice in every build, with no debug build asked for`() {
         // The tests run on the debug variant, where a gate on the build would still answer as the choice: so the gate is held in the source and in the signature.
         val source = File("src/main/java/com/reau/app/settings/REauSettings.kt").readText()
-        assertTrue(source, "fun strongerVideoInUse(): Boolean = strongerVideo\n" in source)
-        assertTrue(source, "fun containBigFramesInUse(): Boolean = containBigFrames\n" in source)
+        assertTrue(source, "fun strongerVideoInUse(): Boolean = strongerVideoInEffect\n" in source)
+        assertTrue(source, "fun containBigFramesInUse(): Boolean = containBigFramesInEffect\n" in source)
         for (name in listOf("strongerVideoInUse", "containBigFramesInUse")) {
             val methods = REauSettings::class.java.declaredMethods.filter { it.name == name }
             assertEquals("$name takes no parameter", listOf(0), methods.map { it.parameterCount })

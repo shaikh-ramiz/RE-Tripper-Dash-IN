@@ -426,7 +426,7 @@ class AaScreenWatch(private val say: (String) -> Unit) {
         if (was.named || to.named) say("aa-screen: app ${to.name.lowercase()} ($why, from ${was.name.lowercase()})")
     }
 
-    private companion object {
+    internal companion object {
         const val FIRST_LOOKS_MS = 3_000L
         const val APP_KEY_NONE = -1L
 

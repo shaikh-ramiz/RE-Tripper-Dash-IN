@@ -1031,6 +1031,17 @@
     <string name="action_wifi_on">Aktifkan Wi-Fi</string>
     <string name="spoken_alerts_title">Peringatan lisan di headset</string>
     <string name="spoken_alerts_sub">Mengucapkan peringatan penting di headset helm</string>
+    <string name="maps_only_title">Hanya peta di dasbor</string>
+    <string name="maps_only_sub">Dasbor menampilkan peta, dengan kontrol joystick tetap</string>
+    <string name="maps_only">Mempertahankan potongan peta di dasbor apa pun yang ditampilkan Android Auto, dan memberi joystick kontrol tetap; dalam mode peta, satu tekan ke bawah mengembalikan peta, kecuali saat panggilan (perlu izin Telepon, di layar Izin). REau juga mematikan beberapa setelan video dan pembaruan, tetap menyimpan pilihan Anda, dan mengingatkan Anda untuk menghentikan server unit utama Android Auto. Potongan, joystick, dan kecepatan data video berubah langsung; setelan lain mungkin menunggu sampai Anda mematikan lalu menyalakan proyeksi.</string>
+    <string name="held_by_maps_only">Nonaktif selama “%1$s” aktif. Pilihan Anda sendiri tetap tersimpan.</string>
+    <string name="held_updates">REau tidak memeriksa pembaruan selama “%1$s” aktif. Pilihan Anda sendiri tetap tersimpan.</string>
+    <string name="joystick_maps_only">“%1$s” aktif. Joystick memakai kontrol tetap; dalam mode peta, bawah membuka peta. Halaman di bawah adalah milik Anda, dipakai saat opsi ini nonaktif.</string>
+    <string name="fit_maps_only">“%1$s” aktif, jadi potongan peta dipakai di semua layar. Potongan Anda untuk layar lain tetap tersimpan.</string>
+    <string name="notif_title_stop_server">Hentikan server Android Auto</string>
+    <string name="notif_text_stop_server">Server head unit Android Auto tetap aktif sampai Anda menghentikannya, memulai ulang ponsel, atau Android Auto diperbarui. Cara menghentikannya: setelan Android Auto, ⋮ → Hentikan server head unit.</string>
+    <string name="fit_reset_text_maps">Ini menghapus penyesuaian, pangkasan, zoom, dan margin Anda untuk peta dan kembali ke nilai pabrik. DPI tidak berubah. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="fit_assistant_end_text_maps">Selesai. Penyesuaian navigasi sudah tersimpan. Periksa di dasbor saat motor berhenti. Untuk mengulang, ketuk Asisten penyesuaian; semua kontrol masih ada di bawah.</string>
     <string name="spoken_alerts">Mengucapkan peringatan penting dengan suara Android, di headset helm, seperti suara navigasi: dasbor hilang atau macet lalu kembali, ponsel panas, baterai lemah, dan Wi-Fi ponsel mati. Musik dikecilkan sebentar saat berbicara dan tidak pernah mengulang kalimat yang sama dalam satu menit. Mati secara default; notifikasi tetap muncul apa pun pilihan Anda di sini, dan suaranya bergantung pada mesin teks-ke-ucapan ponsel serta suara-suaranya.</string>
     <string name="voice_dash_gone">Dasbor terputus. Matikan motor, tunggu 20 detik, lalu nyalakan lagi.</string>
     <string name="voice_dash_back">Dasbor sudah kembali.</string>

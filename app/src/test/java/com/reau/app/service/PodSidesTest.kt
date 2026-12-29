@@ -38,7 +38,7 @@ class PodSidesTest {
         // Only the identity is frozen: the rest is the live settings' own, as before.
         assertEquals(PodSides.aaConfigOf(liveOn, plan).copy(googleHeadUnit = false), PodSides.reconfiguredOf(liveOn, plan, googleHeadUnit = false))
         // The class keeps the identity of its start and the fallback uses it, not the live settings'.
-        has("private val identityAtStart: Boolean = settings.googleHeadUnit")
+        has("private val identityAtStart: Boolean = settings.googleHeadUnitInEffect")
         assertTrue(source.substringAfter("private fun failed(").substringBefore("private fun webPicture").contains("reconfiguredOf(tuned, plan, identityAtStart)"))
         assertFalse("the fallback does not read the live identity", source.substringAfter("private fun failed(").substringBefore("private fun webPicture").contains("aaConfigOf(tuned, plan)"))
     }

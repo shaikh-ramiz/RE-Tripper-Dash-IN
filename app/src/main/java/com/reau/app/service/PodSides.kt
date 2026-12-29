@@ -43,6 +43,7 @@ import com.reau.app.pod.PodStore
 import com.reau.app.phone.PhoneVoice
 import com.reau.app.settings.REauSettings
 import com.reau.app.settings.SettingsStore
+import com.reau.app.settings.googleHeadUnitInEffect
 import com.reau.app.video.PhonePreview
 import com.reau.app.video.PodVideo
 import com.reau.app.video.PodVideoNow
@@ -85,7 +86,7 @@ internal class PodSides(
     @Volatile private var tuned: REauSettings = settings
 
     /** The identity the head unit announced when the run began ([AaConfig.googleHeadUnit]): the sessions the video fallback asks for keep it, whatever the switch says by then (as [LiveTuning.sessionConfig] does in the dash's mode). */
-    private val identityAtStart: Boolean = settings.googleHeadUnit
+    private val identityAtStart: Boolean = settings.googleHeadUnitInEffect
 
     private val clockMs: () -> Long = SystemClock::elapsedRealtime
     private val region by lazy { NavUnits.phoneRegion(appContext) }

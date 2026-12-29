@@ -43,7 +43,7 @@ class PodAutoOffTest {
         }
         val controller: ProjectionController = ProjectionController(
             ports, {}, onChange = { if (it.phase == Phase.STOPPED && stoppedAtMs == null) stoppedAtMs = rig.clock.nowMs },
-            clock = { rig.clock.nowMs }, onNoDashStop = { toldOfTheDash += it }, onNoPodStop = { told += it }, noDashStopMs = { minutes * MINUTE }, riderSignMs = { signs.look(onCall) },
+            clock = { rig.clock.nowMs }, onNoDashStop = { dashMinutes, _ -> toldOfTheDash += dashMinutes }, onNoPodStop = { told += it }, noDashStopMs = { minutes * MINUTE }, riderSignMs = { signs.look(onCall) },
         )
         val running get() = controller.state.phase == Phase.RUNNING
 

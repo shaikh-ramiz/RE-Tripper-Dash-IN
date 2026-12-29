@@ -1036,6 +1036,17 @@
     <string name="action_wifi_on">WLAN einschalten</string>
     <string name="spoken_alerts_title">Gesprochene Warnungen im Headset</string>
     <string name="spoken_alerts_sub">Spricht die wichtigen Warnungen im Helm-Headset</string>
+    <string name="maps_only_title">Nur Karte auf dem Dashboard</string>
+    <string name="maps_only_sub">Das Dashboard zeigt die Karte, mit fester Joystick-Belegung</string>
+    <string name="maps_only">Behält den Kartenausschnitt auf dem Dashboard, egal was Android Auto zeigt, und gibt dem Joystick eine feste Belegung; im Kartenmodus holt ein Druck nach unten die Karte zurück, außer während eines Anrufs (dafür sind die Telefon-Berechtigungen auf der Seite Berechtigungen nötig). REau hält außerdem einige Video- und Update-Einstellungen aus, behält deine eigene Wahl und erinnert dich daran, den Head-Unit-Server von Android Auto zu stoppen. Ausschnitt, Joystick und Video-Datenrate ändern sich sofort; andere Einstellungen warten eventuell, bis du die Projektion aus- und wieder einschaltest.</string>
+    <string name="held_by_maps_only">Aus, solange „%1$s“ eingeschaltet ist. Deine eigene Wahl bleibt erhalten.</string>
+    <string name="held_updates">REau sucht nicht nach Updates, solange „%1$s“ eingeschaltet ist. Deine eigene Wahl bleibt erhalten.</string>
+    <string name="joystick_maps_only">„%1$s“ ist eingeschaltet. Der Joystick hat eine feste Belegung; im Kartenmodus öffnet die Richtung nach unten die Karte. Die Seite darunter ist deine und gilt, wenn die Option aus ist.</string>
+    <string name="fit_maps_only">„%1$s“ ist eingeschaltet, daher gilt der Kartenausschnitt für alle Bildschirme. Dein Ausschnitt für die anderen Bildschirme bleibt erhalten.</string>
+    <string name="notif_title_stop_server">Server von Android Auto stoppen</string>
+    <string name="notif_text_stop_server">Der Head-Unit-Server von Android Auto bleibt an, bis du ihn stoppst, das Smartphone neu startest oder Android Auto aktualisiert wird. So stoppst du ihn: Einstellungen von Android Auto, ⋮ → Server für Infotainmentsystem stoppen.</string>
+    <string name="fit_reset_text_maps">Das löscht deine Anpassung, deinen Ausschnitt, den Zoom und die Ränder für die Karte und kehrt zu den Werkswerten zurück. Die DPI ändert sich nicht. Es lässt sich nicht rückgängig machen.</string>
+    <string name="fit_assistant_end_text_maps">Fertig. Die Navigationsanpassung ist schon gespeichert. Prüfe sie auf dem Dashboard bei stehendem Motorrad. Um es noch einmal zu machen, tippe auf Anpassungsassistent; alle Regler sind weiter unten.</string>
     <string name="spoken_alerts">Spricht die wichtigen Warnungen mit der Stimme von Android im Helm-Headset, wie die Navigationsstimme: das Dashboard weg oder hängend und wieder da, das Handy heiß, der Akku schwach und das WLAN des Handys aus. Es dämpft kurz die Musik, solange es spricht, und wiederholt denselben Satz nie innerhalb einer Minute. Standardmäßig aus; die Benachrichtigungen erscheinen, egal was du hier wählst, und die Stimme hängt von der Sprachausgabe des Handys und ihren Stimmen ab.</string>
     <string name="voice_dash_gone">Dashboard getrennt. Schalte das Motorrad aus, warte 20 Sekunden und schalte es wieder ein.</string>
     <string name="voice_dash_back">Das Dashboard ist wieder da.</string>

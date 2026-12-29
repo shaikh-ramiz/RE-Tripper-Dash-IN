@@ -52,6 +52,8 @@ import com.reau.app.settings.FitParams
 import com.reau.app.settings.FixedCrop
 import com.reau.app.settings.LeftHandNavFit
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.autoCropInEffect
+import com.reau.app.settings.fixedCropInEffect
 import com.reau.app.ui.components.FineStepper
 import com.reau.app.ui.components.GhostButton
 import com.reau.app.ui.components.GroupLabel
@@ -83,22 +85,23 @@ import com.reau.app.video.StatsOverlay
  * is touched) are one for the menu and the apps; then the two tabs (the navigation apps and the rest, the menu with them), the mode, the fine and coarse counters, what is
  * wrong with the fit and the rectangles it gives. The way back to the default ("Voltar ao padrão", asked first) is at the top, under the section's label, in sight
  * at once (it was at the foot of the steps, where a wrong fit was hard to undo). With the automatic crop off (Ajustes, "Avançado": [AutoCropSwitch]) the
- * tabs choose the one crop of every screen ([REauSettings.fixedCrop]), no longer follow the screen, and a line over them says so ([AutoCropOffNote]). Under it,
+ * tabs choose the one crop of every screen ([REauSettings.fixedCrop]), no longer follow the screen, and a line over them says so ([AutoCropOffNote]). With
+ * maps only the panel is the navigation's alone: no tabs, one line in their place ([MapsOnlyFitNote]). Under it,
  * the fit assistant ([FitAssistantCard]): open by itself only on a phone that never saved a fit ([assistant]), and otherwise behind its quiet button.
  */
 @Composable
 internal fun FitPanel(s: REauSettings, change: (REauSettings) -> Unit, screen: AaScreen = AaScreen.APPS, assistant: FitAssistantAsk = FitAssistantAsk()) {
     // Which screen Android Auto shows is read from the picture (the little neural net, PictureLook).
     var looked by remember(screen) { mutableStateOf(FitTab.opening(screen)) }
-    // With the automatic crop off the tab is the rider's one crop: a tap saves it, and it opens there again.
-    val tab = if (s.autoCrop) looked else FitTab.of(s.fixedCrop)
+    // With the automatic crop off the tab is the rider's one crop: a tap saves it, and it opens there again. With maps only there are no tabs.
+    val tab = FitTab.inForce(s, looked)
     val onTab = { to: FitTab -> if (s.autoCrop) looked = to else change(s.copy(fixedCrop = to.crop)) }
     var asking by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     // Read once, when the screen opens: saving a counter of the assistant ends the wait, and must not close it in the rider's hands.
     var assisting by rememberSaveable { mutableStateOf(assistant.pending) }
     if (asking) {
-        FitResetDialog(tab, onCancel = { asking = false }) {
+        FitResetDialog(tab, onCancel = { asking = false }, mapsOnly = s.mapsOnly) {
             asking = false
             change(tab.restored(s, LeftHandNavFit.knownSide(context, s.drivingSideMode)))
         }
@@ -139,6 +142,12 @@ internal enum class FitTab(val tag: String, val crop: FixedCrop) {
         /** The tab of the one crop chosen with the automatic crop off. */
         fun of(crop: FixedCrop): FitTab = entries.first { it.crop == crop }
 
+        /**
+         * The tab in force: the one [looked] at while the automatic crop is in effect, else that of the one crop in effect. With maps only that
+         * is always the navigation's.
+         */
+        fun inForce(s: REauSettings, looked: FitTab): FitTab = if (s.autoCropInEffect) looked else of(s.fixedCropInEffect)
+
         /** The tab the fit opens on: that of the screen shown now; the apps' with none known. */
         fun opening(screen: AaScreen): FitTab = when {
             screen == AaScreen.NAV -> NAV
@@ -157,16 +166,19 @@ internal enum class FitTab(val tag: String, val crop: FixedCrop) {
     }
 }
 
+/** The reset dialog's text: with maps only the panel has no tabs, so its variant names none. */
+internal fun fitResetText(mapsOnly: Boolean): Int = if (mapsOnly) R.string.fit_reset_text_maps else R.string.fit_reset_text
+
 /** Resetting the fit asks first (it erases the rider's own): Cancelar and "Voltar ao padrão" outlined in red, both 48 dp tall. */
 @Composable
-private fun FitResetDialog(tab: FitTab, onCancel: () -> Unit, onReset: () -> Unit) {
+private fun FitResetDialog(tab: FitTab, onCancel: () -> Unit, mapsOnly: Boolean, onReset: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val name = stringResource(if (tab == FitTab.NAV) R.string.tab_nav else R.string.tab_apps)
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = Modifier.countsAsTouch(),
         title = { Text(stringResource(R.string.fit_reset_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("fit_reset_title")) },
-        text = { Text(stringResource(R.string.fit_reset_text, name), modifier = Modifier.testTag("fit_reset_text")) },
+        text = { Text(stringResource(fitResetText(mapsOnly), name), modifier = Modifier.testTag("fit_reset_text")) },
         confirmButton = {
             OutlinedButton(
                 onReset, Modifier.heightIn(min = REauSpace.touch).testTag("fit_reset_confirm"), shape = MaterialTheme.shapes.small,
@@ -188,16 +200,29 @@ private fun FitResetDialog(tab: FitTab, onCancel: () -> Unit, onReset: () -> Uni
 private fun FitBlocks(tab: FitTab, onTab: (FitTab) -> Unit, s: REauSettings, change: (REauSettings) -> Unit) {
     DensityChoice(s, change)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!s.autoCrop) AutoCropOffNote()
-        TabRail(
-            listOf(
-                TabOption(stringResource(R.string.tab_nav), stringResource(R.string.tab_nav_sub).takeIf { s.autoCrop }, FitTab.NAV.tag),
-                TabOption(stringResource(R.string.tab_apps), stringResource(R.string.tab_apps_sub).takeIf { s.autoCrop }, FitTab.APPS.tag),
-            ),
-            tab.ordinal, { onTab(FitTab.entries[it]) },
-        )
+        if (s.mapsOnly) {
+            MapsOnlyFitNote()
+        } else {
+            if (!s.autoCrop) AutoCropOffNote()
+            TabRail(
+                listOf(
+                    TabOption(stringResource(R.string.tab_nav), stringResource(R.string.tab_nav_sub).takeIf { s.autoCrop }, FitTab.NAV.tag),
+                    TabOption(stringResource(R.string.tab_apps), stringResource(R.string.tab_apps_sub).takeIf { s.autoCrop }, FitTab.APPS.tag),
+                ),
+                tab.ordinal, { onTab(FitTab.entries[it]) },
+            )
+        }
     }
     TabFit(tab, s, change)
+}
+
+/** With maps only, in the place of the tabs: the map's crop is every screen's, and the other screens' is kept (tag `fit_maps_only`). */
+@Composable
+private fun MapsOnlyFitNote() {
+    Text(
+        mapsOnlyText(R.string.fit_maps_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp).testTag("fit_maps_only"),
+    )
 }
 
 /** With the automatic crop off: the marked tab's crop is every screen's, and where to turn the switch on again (tag `auto_crop_off_note`). */

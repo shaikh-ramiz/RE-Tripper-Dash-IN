@@ -1061,6 +1061,17 @@
     <string name="spoken_alerts_title">Avisos falados no fone</string>
     <string name="spoken_alerts_sub">Fala os avisos importantes no fone do capacete</string>
     <string name="spoken_alerts">Fala os avisos importantes pela voz do Android, no fone do capacete, como a voz da navegação: o painel que sumiu ou travou e voltou, o celular quente, a bateria baixa e o Wi-Fi do celular desligado. Abaixa a música por um instante enquanto fala e nunca repete a mesma frase em menos de um minuto. Vem desligado; as notificações aparecem de qualquer jeito, e a voz depende do motor de voz do celular e das vozes instaladas nele.</string>
+    <string name="maps_only_title">Só o mapa no painel</string>
+    <string name="maps_only_sub">O painel mostra o mapa, com controles fixos no joystick</string>
+    <string name="maps_only">Mantém no painel o corte do mapa, mostre o que mostrar o Android Auto, e dá ao joystick controles fixos; no modo mapa, um toque para baixo traz o mapa de volta, exceto durante uma ligação (isso precisa das permissões de Telefone, na tela Permissões). O REau também mantém desligados alguns ajustes de vídeo e de atualização, guardando suas escolhas, e lembra de parar o servidor da unidade principal do Android Auto. O corte, o joystick e a taxa de dados do vídeo mudam na hora; outros podem esperar até religar a projeção.</string>
+    <string name="held_by_maps_only">Desligado enquanto “%1$s” está ligado. A sua escolha é guardada.</string>
+    <string name="held_updates">O REau não procura atualizações enquanto “%1$s” está ligado. A sua escolha é guardada.</string>
+    <string name="joystick_maps_only">“%1$s” está ligado. O joystick usa controles fixos; no modo mapa, para baixo abre o mapa. A página abaixo é a sua, usada quando está desligado.</string>
+    <string name="fit_maps_only">“%1$s” está ligado, então o corte do mapa vale para todas as telas. O seu corte para as outras telas é guardado.</string>
+    <string name="notif_title_stop_server">Pare o servidor do Android Auto</string>
+    <string name="notif_text_stop_server">O servidor da unidade principal do Android Auto fica ligado até você pará-lo, reiniciar o celular ou o Android Auto atualizar. Para pará-lo: configurações do Android Auto, ⋮ → Parar servidor da unid. princ.</string>
+    <string name="fit_reset_text_maps">Isso apaga o seu ajuste de encaixe, recorte, zoom e margens do mapa e volta aos valores de fábrica. O DPI não muda. Não dá para desfazer.</string>
+    <string name="fit_assistant_end_text_maps">Pronto. O encaixe da navegação já está salvo. Confira no painel com a moto parada. Para refazer, toque em Assistente de encaixe; todos os controles continuam abaixo.</string>
     <string name="voice_dash_gone">Painel desconectado. Desligue a moto, espere 20 segundos e ligue.</string>
     <string name="voice_dash_back">Painel de volta.</string>
     <string name="voice_phone_hot">Celular quente. Tire-o do sol ou do bolso fechado.</string>

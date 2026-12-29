@@ -184,6 +184,9 @@ class AapTransport(
         stats?.sensor()
     }
 
+    /** This session's card area declaration ([CardDeclaration]); null where none is made (the Tripper Pod's sessions, a test's). */
+    @Volatile internal var cardArea: CardDeclaration? = null
+
     /** The last night value we reported (also the value sent when AA starts the NIGHT sensor). */
     @Volatile var nightMode: Boolean = false
 

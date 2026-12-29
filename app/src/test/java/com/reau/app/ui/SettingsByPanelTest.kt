@@ -76,7 +76,7 @@ class SettingsByPanelTest {
         assertEquals(
             listOf(
                 "dash_phone_status", "dash_caller", "dash_music", "dash_album_art", "dash_maneuver_ring", "dash_volume_card", "dash_call_card", "driving_side", "no_dash_stop",
-                "spoken_alerts",
+                "spoken_alerts", "maps_only",
             ),
             onDashRows(s, {}, pod = false).map { it.tag },
         )

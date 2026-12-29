@@ -237,9 +237,9 @@ class UpdateNoticeTest {
 
     @Test
     fun `the app puts the job back at every start, and the switch follows the job at once`() {
-        assertTrue(text("main/java/com/reau/app/REauApp.kt").contains("UpdateNoticeAndroid.sync(this, settings.updateNotice)"))
+        assertTrue(text("main/java/com/reau/app/REauApp.kt").contains("UpdateNoticeAndroid.follow(this, settings)"))
         val group = text("main/java/com/reau/app/ui/UpdateGroup.kt")
-        assertTrue(group, group.contains("UpdateNoticeAndroid.sync(context, it)"))
+        assertTrue(group, group.contains("UpdateNoticeAndroid.sync(context, settings.copy(updateNotice = it).updateNoticeInEffect)"))
         assertTrue(group, group.contains("change(settings.copy(updateNotice = it))"))
         assertTrue(group, group.contains("R.string.update_notice_title"))
     }

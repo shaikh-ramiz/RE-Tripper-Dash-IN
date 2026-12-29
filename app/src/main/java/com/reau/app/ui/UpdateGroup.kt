@@ -22,9 +22,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.reau.app.BuildConfig
 import com.reau.app.R
+import com.reau.app.settings.Held
 import com.reau.app.settings.HomeCardsStore
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.holdsRow
+import com.reau.app.settings.updateNoticeInEffect
 import com.reau.app.ui.components.CardAction
+import com.reau.app.ui.components.HeldRow
 import com.reau.app.ui.components.SettingsGroup
 import com.reau.app.ui.components.SupportButton
 import com.reau.app.ui.components.SwitchRow
@@ -68,24 +72,43 @@ internal fun UpdateGroup(settings: REauSettings, change: (REauSettings) -> Unit)
         R.drawable.ic_ms_sync, stringResource(R.string.group_update),
         listOf(
             {
-                UpdateRow(
-                    state, check, stored = stored,
-                    onDownload = { tag, url -> UpdateCard.safeApk(tag, url)?.let { apk -> runCatching { uri.openUri(apk) } } },
-                ) { url -> runCatching { uri.openUri(UpdateCard.safePage(url)) } }
+                // Held (maps only): the version alone, with no button that could send a request and no answer of an earlier check.
+                if (settings.holdsRow(Held.UPDATE_NOTICE)) {
+                    InstalledVersionRow()
+                } else {
+                    UpdateRow(
+                        state, check, stored = stored,
+                        onDownload = { tag, url -> UpdateCard.safeApk(tag, url)?.let { apk -> runCatching { uri.openUri(apk) } } },
+                    ) { url -> runCatching { uri.openUri(UpdateCard.safePage(url)) } }
+                }
             },
             {
-                SwitchRow(
-                    stringResource(R.string.update_notice_title), settings.updateNotice,
-                    {
-                        change(settings.copy(updateNotice = it))
-                        // The daily job follows the switch at once: scheduled when on, cancelled when off.
-                        UpdateNoticeAndroid.sync(context, it)
-                    },
-                    "update_notice", sub = stringResource(R.string.update_notice_sub),
-                )
+                if (settings.holdsRow(Held.UPDATE_NOTICE)) {
+                    HeldRow(stringResource(R.string.update_notice_title), mapsOnlyText(R.string.held_updates), "update_notice")
+                } else {
+                    SwitchRow(
+                        stringResource(R.string.update_notice_title), settings.updateNotice,
+                        {
+                            change(settings.copy(updateNotice = it))
+                            // The daily job follows the switch at once: scheduled when on, cancelled when off.
+                            UpdateNoticeAndroid.sync(context, settings.copy(updateNotice = it).updateNoticeInEffect)
+                        },
+                        "update_notice", sub = stringResource(R.string.update_notice_sub),
+                    )
+                }
             },
         ),
         tag = "group_update",
+    )
+}
+
+/** The version installed, as the update line says it before any check. */
+@Composable
+private fun InstalledVersionRow() {
+    Text(
+        stringResource(R.string.update_sub_idle, BuildConfig.VERSION_NAME),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).testTag("update_status"),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

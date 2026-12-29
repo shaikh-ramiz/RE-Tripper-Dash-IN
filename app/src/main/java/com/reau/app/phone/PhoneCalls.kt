@@ -109,8 +109,11 @@ class PhoneCalls(context: Context) {
             else -> CallState.IDLE
         }
 
+        /** Whether calls can be seen at all: the switch on and the permissions granted. */
+        fun seen(switchOn: Boolean, permitted: Boolean): Boolean = switchOn && permitted
+
         /** What the joystick sees: no call at all with the switch off or without the permissions. */
         fun visibleState(switchOn: Boolean, permitted: Boolean, state: CallState): CallState =
-            if (switchOn && permitted) state else CallState.IDLE
+            if (seen(switchOn, permitted)) state else CallState.IDLE
     }
 }

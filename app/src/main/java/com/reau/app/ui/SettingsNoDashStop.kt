@@ -6,7 +6,9 @@ import androidx.compose.ui.res.stringResource
 import com.reau.app.R
 import com.reau.app.dash.video.VideoEncoder
 import com.reau.app.settings.Advanced
+import com.reau.app.settings.Held
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.holdsRow
 import com.reau.app.ui.components.Info
 import com.reau.app.ui.components.RowAction
 import com.reau.app.ui.components.RowButton
@@ -56,6 +58,7 @@ internal fun ResumeAfterKill(s: REauSettings, change: (REauSettings) -> Unit, mo
 internal fun GoogleHeadUnit(s: REauSettings, change: (REauSettings) -> Unit) {
     SettingSwitch(
         R.string.google_head_unit_title, R.string.google_head_unit_sub, R.string.google_head_unit, s.googleHeadUnit, Advanced.GOOGLE_HEAD_UNIT,
+        held = s.holdsRow(Held.GOOGLE_HEAD_UNIT),
     ) {
         change(s.copy(googleHeadUnit = it))
     }
@@ -70,7 +73,10 @@ internal fun GoogleHeadUnit(s: REauSettings, change: (REauSettings) -> Unit) {
 @Composable
 internal fun AutoCropSwitch(s: REauSettings, change: (REauSettings) -> Unit, mode: ExperimentalMode = ExperimentalMode.PLAIN) {
     val sub = if (s.autoCrop) R.string.auto_crop_on_sub else R.string.auto_crop_off_sub
-    SettingSwitch(R.string.auto_crop_title, sub, R.string.auto_crop_info, s.autoCrop, Advanced.AUTO_CROP, now = true, mode = mode) {
+    SettingSwitch(
+        R.string.auto_crop_title, sub, R.string.auto_crop_info, s.autoCrop, Advanced.AUTO_CROP, now = true, mode = mode,
+        held = s.holdsRow(Held.AUTO_CROP),
+    ) {
         change(s.copy(autoCrop = it))
     }
 }
@@ -109,7 +115,7 @@ internal fun QuietReaction(s: REauSettings, change: (REauSettings) -> Unit, mode
 internal fun StrongerVideo(s: REauSettings, change: (REauSettings) -> Unit, mode: ExperimentalMode = ExperimentalMode.PLAIN) {
     SettingSwitch(
         R.string.stronger_video_title, R.string.stronger_video_sub, R.string.stronger_video, s.strongerVideo, "stronger_video", now = true,
-        mode = mode,
+        mode = mode, held = s.holdsRow(Held.STRONGER_VIDEO),
     ) {
         change(s.copy(strongerVideo = it))
     }
@@ -124,7 +130,7 @@ internal fun StrongerVideo(s: REauSettings, change: (REauSettings) -> Unit, mode
 internal fun ContainBigFrames(s: REauSettings, change: (REauSettings) -> Unit, mode: ExperimentalMode = ExperimentalMode.PLAIN) {
     SettingSwitch(
         R.string.contain_big_frames_title, R.string.contain_big_frames_sub, R.string.contain_big_frames, s.containBigFrames, "contain_big_frames",
-        mode = mode,
+        mode = mode, held = s.holdsRow(Held.CONTAIN_BIG_FRAMES),
     ) {
         change(s.copy(containBigFrames = it))
     }
@@ -139,7 +145,7 @@ internal fun ContainBigFrames(s: REauSettings, change: (REauSettings) -> Unit, m
 internal fun ReactToStalledOutput(s: REauSettings, change: (REauSettings) -> Unit, mode: ExperimentalMode = ExperimentalMode.PLAIN) {
     SettingSwitch(
         R.string.react_stalled_output_title, R.string.react_stalled_output_sub, R.string.react_stalled_output, s.reactToStalledOutput, "react_stalled_output",
-        mode = mode,
+        mode = mode, held = s.holdsRow(Held.REACT_TO_STALLED_OUTPUT),
     ) {
         change(s.copy(reactToStalledOutput = it))
     }

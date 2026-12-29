@@ -105,7 +105,7 @@ class REauApp : Application() {
         if (!com.reau.app.service.SidesChoice.podMode(card = false) { settings }) DashWifiSuggestions.syncSoon(this)
         // The daily check for a newer version, in step with its switch (scheduled once, cancelled when off); the job is not kept across a reboot, so every start puts it back.
         kotlin.concurrent.thread(name = "update-job") {
-            runCatching { com.reau.app.update.UpdateNoticeAndroid.sync(this, settings.updateNotice) }
+            runCatching { com.reau.app.update.UpdateNoticeAndroid.follow(this, settings) }
         }
     }
 }

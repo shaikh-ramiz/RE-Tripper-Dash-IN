@@ -60,7 +60,7 @@ class FixedVideoStoreTest {
     @Test
     fun `a fresh phone reads the fixed video`() {
         val loaded = SettingsStore(KeystoreBackedPrefsTest.FakePrefs(), debugBuild = false).load()
-        assertEquals(REauSettings.defaultsOf(debugBuild = false).sanitized(), loaded)
+        assertEquals(REauSettings.defaultsOf(debugBuild = false).copy(mapsOnly = REauSettings.MAPS_ONLY_ON_NEW_INSTALL).sanitized(), loaded)
         assertEquals(fixed, mixOf(loaded))
     }
 

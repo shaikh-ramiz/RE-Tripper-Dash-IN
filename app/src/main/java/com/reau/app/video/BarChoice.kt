@@ -1,6 +1,7 @@
 package com.reau.app.video
 
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.autoCropInEffect
 
 /**
  * Whether the side bar has its say in this Android Auto session, and with it who reads the picture ([BarJudge.on]): only with "Trocar o recorte
@@ -26,10 +27,10 @@ class BarChoice(private val installed: () -> String?) {
     @Synchronized
     fun follow(settings: () -> REauSettings?, judge: (Boolean) -> Unit, barOff: () -> Unit, say: ((String) -> Unit)?) {
         val now = settings() ?: return
-        val reads = on(now.autoCrop, now.barMapInUse())
+        val reads = on(now.autoCropInEffect, now.barMapInUse())
         judge(reads)
         if (!reads) barOff()
-        say?.invoke(line(now.autoCrop, now.barMapInUse()))
+        say?.invoke(line(now.autoCropInEffect, now.barMapInUse()))
     }
 
     /** The ride log's line of a session: the version, which net reads and whether the bar has a say, with why not. */

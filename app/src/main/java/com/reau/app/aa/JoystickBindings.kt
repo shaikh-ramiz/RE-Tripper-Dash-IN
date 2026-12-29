@@ -152,6 +152,24 @@ data class JoystickBindings(private val chosen: Map<Slot, Action> = emptyMap()) 
         fun defaultOf(slot: Slot): Action = DEFAULTS[slot] ?: Action.NOTHING
 
         /**
+         * The fixed page of maps only ([com.reau.app.settings.REauSettings.mapsOnly]), in place of the rider's: nothing on it moves Android Auto's focus,
+         * and only the map mode's down opens a screen, the navigation's ([Action.OPEN_NAVIGATION], held back while there is a call: [mapsOnlyPageGuard]).
+         * That slot is named so that the info ring's switch is not its default there.
+         */
+        val MAPS_ONLY = JoystickBindings(
+            mapOf(
+                Slot(Mode.MEDIA, Control.LEFT, Gesture.ONCE) to Action.PREVIOUS_SONG,
+                Slot(Mode.MEDIA, Control.RIGHT, Gesture.ONCE) to Action.NEXT_SONG,
+                Slot(Mode.MEDIA, Control.UP, Gesture.ONCE) to Action.VOLUME_UP,
+                Slot(Mode.MEDIA, Control.DOWN, Gesture.ONCE) to Action.VOLUME_DOWN,
+                Slot(Mode.MEDIA, Control.CENTER, Gesture.ONCE) to Action.PLAY_PAUSE,
+                Slot(Mode.MAP, Control.LEFT, Gesture.ONCE) to Action.ZOOM_OUT,
+                Slot(Mode.MAP, Control.RIGHT, Gesture.ONCE) to Action.ZOOM_IN,
+                INFO_RING_SLOT to Action.OPEN_NAVIGATION,
+            ),
+        )
+
+        /**
          * The controls kept in its map mode: up is the dash's own back and the centre puts it in the media mode. They take no action, whatever
          * was saved for them. Down is REau's by default, for switching the info ring ([com.reau.app.dash.RingCycle.RING_PRESS]), and can be
          * given another action.

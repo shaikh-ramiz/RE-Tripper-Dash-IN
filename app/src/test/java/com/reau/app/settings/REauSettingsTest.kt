@@ -173,7 +173,10 @@ class REauSettingsTest {
 
     @Test
     fun `nothing stored gives the defaults`() {
-        assertEquals(REauSettings.defaultsOf(debugBuild = false), SettingsStore(KeystoreBackedPrefsTest.FakePrefs(), debugBuild = false).load())
+        assertEquals(
+            REauSettings.defaultsOf(debugBuild = false).copy(mapsOnly = REauSettings.MAPS_ONLY_ON_NEW_INSTALL),
+            SettingsStore(KeystoreBackedPrefsTest.FakePrefs(), debugBuild = false).load(),
+        )
     }
 
     @Test
@@ -341,7 +344,10 @@ class REauSettingsTest {
         assertEquals("a field of the real route is back: $names", emptyList<String>(), names.filter { it.contains("RouteExtras", ignoreCase = true) })
         val prefs = KeystoreBackedPrefsTest.FakePrefs()
         prefs.edit().putInt("density", 160).putBoolean("dash_route_extras", false).apply()
-        assertEquals(REauSettings.defaultsOf(debugBuild = false).copy(density = 160), SettingsStore(prefs, debugBuild = false).load().copy(density = 160))
+        assertEquals(
+            REauSettings.defaultsOf(debugBuild = false).copy(mapsOnly = REauSettings.MAPS_ONLY_ON_NEW_INSTALL, density = 160),
+            SettingsStore(prefs, debugBuild = false).load().copy(density = 160),
+        )
         val saved = KeystoreBackedPrefsTest.FakePrefs()
         SettingsStore(saved, debugBuild = false).save(REauSettings.defaultsOf(debugBuild = false))
         assertEquals(false, saved.contains("dash_route_extras"))

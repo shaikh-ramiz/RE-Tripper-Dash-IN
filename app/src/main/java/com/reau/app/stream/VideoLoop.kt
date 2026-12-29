@@ -13,6 +13,7 @@ import com.reau.app.dash.video.KeyframeCap
 import com.reau.app.dash.video.TransitionGuard
 import com.reau.app.dash.video.TransitionKind
 import com.reau.app.settings.REauSettings
+import com.reau.app.settings.safetyAsksInEffect
 import com.reau.app.util.CodecErrors
 import com.reau.app.util.MonotonicClock
 import com.reau.app.util.StageStats
@@ -166,6 +167,8 @@ internal class VideoLoop(
          * the dash session is ended as a lost link, once in 60 s at the most. False (what a release and the plain `Settings()` of the tests have): the watch only writes.
          */
         val reactToStall: Boolean = false,
+        /** Whether the safety keyframes are asked for, as the rider's settings decide ([withRider]); null (no rider's settings): the guard's own default, the build's. */
+        val safetyAsks: Boolean? = null,
     ) {
         /** The kind of the opening of this stream ([TransitionKind]): a reconnection, the return from the analog screen, or a plain opening. */
         val openingKind: TransitionKind
@@ -198,6 +201,7 @@ internal class VideoLoop(
             strongerVideo = profiles.stronger,
             containBigFrames = rider.containBigFramesInUse(),
             reactToStall = rider.stalledOutputReactionInUse(),
+            safetyAsks = rider.safetyAsksInEffect(),
         ) }
 
         /**
@@ -254,7 +258,7 @@ internal class VideoLoop(
     fun start(): Boolean {
         if (governor != null) return true
         keyframeCap = KeyframeCap(settings.keyframeCap)
-        transitions = TransitionGuard()
+        transitions = settings.safetyAsks?.let { TransitionGuard(safetyAsks = it) } ?: TransitionGuard()
         nextOpeningKind = settings.openingKind
         // A reconnection and the return from the analog screen open with small keyframes that climb; the first stream of a projection starts at the full bitrate (its keyframe is held by the floor, not the ramp).
         if (settings.rampKeyframes) rampTheKeyframes()

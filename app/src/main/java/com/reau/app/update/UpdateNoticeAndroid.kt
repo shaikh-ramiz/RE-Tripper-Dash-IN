@@ -17,7 +17,9 @@ import com.reau.app.BuildConfig
 import com.reau.app.R
 import com.reau.app.data.RideDiagnostics
 import com.reau.app.settings.HomeCardsStore
+import com.reau.app.settings.REauSettings
 import com.reau.app.settings.SettingsStore
+import com.reau.app.settings.updateNoticeInEffect
 
 /**
  * The daily job (P32A): Android's JobScheduler runs it about once a day, with a network ([JobInfo.NETWORK_TYPE_ANY]), and it does what the "Check now"
@@ -62,10 +64,24 @@ internal object UpdateNoticeAndroid {
         }
     }
 
+    /**
+     * The job in step with [settings] as they are in effect, at the app's start and when "maps only" is switched. With maps only a notice already
+     * posted goes too; the daily switch off by itself leaves it, as upstream does.
+     */
+    fun follow(context: Context, settings: REauSettings) {
+        sync(context, settings.updateNoticeInEffect)
+        if (settings.mapsOnly) context.getSystemService(NotificationManager::class.java)?.cancel(UpdateNotice.NOTIFICATION_ID)
+    }
+
+    /** [follow] after a saved change, only when "maps only" was switched: the job goes in step both ways. */
+    fun followSwitch(context: Context, before: REauSettings, after: REauSettings) {
+        if (before.mapsOnly != after.mapsOnly) follow(context, after)
+    }
+
     /** One run of the job, blocking (the job's own thread). */
     fun run(context: Context) {
         val store = SettingsStore.open(context)
-        val enabled = store.load().updateNotice
+        val enabled = store.load().updateNoticeInEffect
         if (!enabled) {
             sync(context, false)
             RideDiagnostics.log("update", UpdateNotice.logLine(UpdateNotice.Decision.OFF, ReleaseCheck.Result.NoRelease))

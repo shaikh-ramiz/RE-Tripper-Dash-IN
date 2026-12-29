@@ -144,6 +144,6 @@ class FitAssistantPendingTest {
         val before = store.load()
         store.fitAssistantSeen()
         assertEquals(before, SettingsStore(p).load())
-        assertEquals(REauSettings().sanitized(), before)
+        assertEquals(REauSettings(mapsOnly = REauSettings.MAPS_ONLY_ON_NEW_INSTALL).sanitized(), before)
     }
 }

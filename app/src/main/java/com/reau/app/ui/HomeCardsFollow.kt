@@ -8,6 +8,7 @@ import com.reau.app.data.RideDiagnostics
 import com.reau.app.dash.DashPairing
 import com.reau.app.service.Phase
 import com.reau.app.service.Projection
+import com.reau.app.settings.updateCardInEffect
 
 // What the main screen's two cards follow behind its back (06/12/2026): the "First steps" card follows the projection and the "New version" card follows what "Check now" and the
 // daily job keep. Apart from MainActivity, which had grown past what detekt allows a class.
@@ -17,15 +18,20 @@ import com.reau.app.service.Projection
  * [homeCards] again whenever a key of [refresh] changes (REau back in front, a screen left) and whenever they are written ([com.reau.app.settings.HomeCardsStore.watch]: the daily job
  * writes them behind this screen), and compared with this
  * app, so the card goes by itself once the app is updated. Gives the card (null while there is none) and the "Dismiss" for the version it is about, which never touches the
- * record of what the notice told ([com.reau.app.update.UpdateNoticeAndroid]).
+ * record of what the notice told ([com.reau.app.update.UpdateNoticeAndroid]). With maps only there is no card ([updateCardInEffect]).
  */
 @androidx.compose.runtime.Composable
 internal fun rememberUpdateCard(homeCards: com.reau.app.settings.HomeCardsStore, refresh: List<Any>): Pair<com.reau.app.update.UpdateCardInfo?, () -> Unit> {
     var answer by remember { mutableStateOf(homeCards.updateAnswer()) }
     var dismissed by remember { mutableStateOf(homeCards.dismissedUpdate()) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val store = remember { com.reau.app.settings.SettingsStore.open(context) }
+    // Read again with the card: the mode is switched on a screen that is a key of [refresh].
+    var settings by remember { mutableStateOf(store.load()) }
     androidx.compose.runtime.LaunchedEffect(refresh) {
         answer = homeCards.updateAnswer()
         dismissed = homeCards.dismissedUpdate()
+        settings = store.load()
     }
     // The daily job writes the answer behind the screen, with REau open on the home screen: the card follows it at once.
     androidx.compose.runtime.DisposableEffect(homeCards) {
@@ -38,7 +44,7 @@ internal fun rememberUpdateCard(homeCards: com.reau.app.settings.HomeCardsStore,
     val installed = com.reau.app.update.ReleaseCheck.Installed(
         com.reau.app.BuildConfig.DEBUG, com.reau.app.BuildConfig.GIT_COMMIT, com.reau.app.BuildConfig.GIT_COMMIT_TIME_MS,
     )
-    val card = com.reau.app.update.UpdateCard.shown(answer, com.reau.app.BuildConfig.VERSION_NAME, installed, dismissed)
+    val card = settings.updateCardInEffect(com.reau.app.update.UpdateCard.shown(answer, com.reau.app.BuildConfig.VERSION_NAME, installed, dismissed))
     return card to {
         card?.let {
             RideDiagnostics.log("ui", "the rider dismissed the new version card (${it.key})")

@@ -1041,6 +1041,17 @@
     <string name="action_wifi_on">Activer le Wi-Fi</string>
     <string name="spoken_alerts_title">Alertes vocales dans le kit</string>
     <string name="spoken_alerts_sub">Annonce les alertes importantes dans le kit du casque</string>
+    <string name="maps_only_title">Carte seule sur le tableau de bord</string>
+    <string name="maps_only_sub">Le tableau de bord montre la carte, avec des commandes de joystick fixes</string>
+    <string name="maps_only">Garde le cadrage de la carte sur le tableau de bord quoi qu\'affiche Android Auto, et donne au joystick des commandes fixes\u00A0; en mode carte, un appui vers le bas ramène la carte, sauf pendant un appel (il faut les autorisations Téléphone, sur l\'écran Autorisations). REau garde aussi certains réglages vidéo et de mise à jour désactivés, conserve vos choix et vous rappelle d\'arrêter le serveur de l\'unité principale d\'Android Auto. Le cadrage, le joystick et le débit vidéo changent aussitôt\u00A0; d\'autres réglages peuvent attendre que vous coupiez puis relanciez la projection.</string>
+    <string name="held_by_maps_only">Désactivé tant que «\u00A0%1$s\u00A0» est activé. Votre choix est conservé.</string>
+    <string name="held_updates">REau ne cherche pas de mises à jour tant que «\u00A0%1$s\u00A0» est activé. Votre choix est conservé.</string>
+    <string name="joystick_maps_only">«\u00A0%1$s\u00A0» est activé. Le joystick utilise des commandes fixes\u00A0; en mode carte, le bas ouvre la carte. La page ci-dessous est la vôtre, utilisée quand l\'option est désactivée.</string>
+    <string name="fit_maps_only">«\u00A0%1$s\u00A0» est activé, le cadrage de la carte sert donc à tous les écrans. Votre cadrage pour les autres écrans est conservé.</string>
+    <string name="notif_title_stop_server">Arrêtez le serveur d\'Android Auto</string>
+    <string name="notif_text_stop_server">Le serveur de l\'unité principale d\'Android Auto reste actif jusqu\'à ce que vous l\'arrêtiez, que vous redémarriez le téléphone ou qu\'Android Auto se mette à jour. Pour l\'arrêter\u00A0: paramètres d\'Android Auto, ⋮ → Arrêter serveur unité principale.</string>
+    <string name="fit_reset_text_maps">Cela efface votre ajustement, recadrage, zoom et marges pour la carte et revient aux valeurs d\'usine. Le DPI ne change pas. Cette action est irréversible.</string>
+    <string name="fit_assistant_end_text_maps">Terminé. L\'ajustement de la navigation est déjà enregistré. Vérifiez-le sur le tableau de bord, moto à l\'arrêt. Pour le refaire, touchez Assistant d\'ajustement\u00A0; toutes les commandes sont encore plus bas.</string>
     <string name="spoken_alerts">Annonce les alertes importantes avec la voix d\'Android, dans le kit du casque, comme la voix de navigation : tableau de bord disparu ou bloqué puis revenu, téléphone chaud, batterie faible et Wi-Fi du téléphone désactivé. Il baisse un instant la musique pendant qu\'il parle et ne répète jamais la même phrase en moins d\'une minute. Désactivé par défaut ; les notifications apparaissent quoi que vous choisissiez ici, et la voix dépend du moteur de synthèse vocale du téléphone et de ses voix.</string>
     <string name="voice_dash_gone">Tableau de bord déconnecté. Éteignez la moto, attendez 20 secondes, puis rallumez-la.</string>
     <string name="voice_dash_back">Le tableau de bord est de retour.</string>

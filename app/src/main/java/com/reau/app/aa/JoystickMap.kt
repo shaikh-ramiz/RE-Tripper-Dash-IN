@@ -9,6 +9,7 @@ import com.reau.app.dash.ActionLegend
 import com.reau.app.dash.EchoLabel
 import com.reau.app.dash.protocol.DashButtonEvent
 import com.reau.app.phone.CallState
+import com.reau.app.phone.Presence
 import java.util.Locale
 
 /** What a dash button becomes: keys and wheel steps for Android Auto, or a call answered or ended on the phone. */
@@ -43,6 +44,13 @@ sealed class AaCommand {
     /** Not for Android Auto: takes back the last [PanelZoom] step, if it changed the picture (a side that came with a press of the centre). */
     data object PanelZoomUndo : AaCommand()
 }
+
+/**
+ * The navigation guard as the projection wires it: calls are [read] only while the page in use, [page], is maps only's fixed one (or one equal to
+ * it), so a mode switched during a projection is guarded with its page. Any other page is the rider's and nothing is read.
+ */
+fun mapsOnlyPageGuard(page: () -> JoystickBindings?, read: () -> Presence): () -> Presence =
+    { if (page() == JoystickBindings.MAPS_ONLY) read() else Presence.NONE }
 
 /**
  * The dash's joystick through the rider's page ([JoystickBindings]).
@@ -81,6 +89,8 @@ class JoystickMap(
     @Volatile var bindings: JoystickBindings = JoystickBindings.DEFAULT,
     private val assistant: Boolean = false,
     private val callState: () -> CallState = { CallState.IDLE },
+    /** Asked when a press would open the navigation: anything but [Presence.NONE] holds it back, with the reason in the log. */
+    private val callPresence: () -> Presence = { Presence.NONE },
 ) {
     /**
      * What a tap gave: what to send, and the ride log's words. [echo] is the name the dash's gold band says of it ([com.reau.app.dash.ActionEcho]):
@@ -114,6 +124,9 @@ class JoystickMap(
     // The call state read in this press: the state is a settings load, a permission check and a call to the phone service, and a press
     // asked for it up to three times (audit of 26/10/2026); it cannot change between the first and the last in a tap.
     private var pressCall: CallState? = null
+
+    // Set while a press is handled when [callPresence] held it back: such a press draws nothing, the legend included.
+    private var heldBack = false
 
     private fun callNow(): CallState = pressCall ?: callState().also { pressCall = it }
 
@@ -197,6 +210,7 @@ class JoystickMap(
 
     private fun handle(event: DashButtonEvent, nowMs: Long): Press {
         pressCall = null
+        heldBack = false
         droppedByLock(event, nowMs)?.let { return it }
         val place = whereOf(event)
         // The dash's bounce (the same code again within BOUNCE_MS; a 0x05 has come
@@ -225,7 +239,7 @@ class JoystickMap(
         }
         // A tap of a volume action locks the joystick for a while, unless the phone is in a call (where only the call card's volume locks).
         if (locksVolume(press)) volumeLock.renew(nowMs)
-        return press.copy(lines = press.lines + listOfNotNull(ghost), legend = legendDue(modeOf(event, place)))
+        return press.copy(lines = press.lines + listOfNotNull(ghost), legend = if (heldBack) null else legendDue(modeOf(event, place)))
     }
 
     /**
@@ -420,9 +434,25 @@ class JoystickMap(
         val slot = Slot(mode, control, Gesture.ONCE)
         val action = bindings[slot]
         val command = action.command(assistant)
+        if (action == Action.OPEN_NAVIGATION) navigationBlocked()?.let { why ->
+            heldBack = true
+            return Press(emptyList(), listOf("${name(mode, control)} once -> nothing: $why"))
+        }
         // The info ring's switch sends nothing to Android Auto: the session shows or hides the ring by the code (DashSession.ringAfterPress).
-        val line = "${name(mode, control)} once -> ${command ?: if (action == Action.INFO_RING) "info ring" else Action.NOTHING.name.lowercase()}"
-        return Press(listOfNotNull(command), listOf(line), spoken(action))
+        val sent = when {
+            action == Action.OPEN_NAVIGATION && bindings == JoystickBindings.MAPS_ONLY -> "KEY_NAVIGATION sent"
+            command != null -> command.toString()
+            action == Action.INFO_RING -> "info ring"
+            else -> Action.NOTHING.name.lowercase()
+        }
+        return Press(listOfNotNull(command), listOf("${name(mode, control)} once -> $sent"), spoken(action))
+    }
+
+    /** Why the navigation key may not go now, in the log's words, or null when it may. */
+    private fun navigationBlocked(): String? = when (callPresence()) {
+        Presence.NONE -> null
+        Presence.PRESENT -> "call present"
+        Presence.UNREADABLE -> "call state unreadable"
     }
 
     /**

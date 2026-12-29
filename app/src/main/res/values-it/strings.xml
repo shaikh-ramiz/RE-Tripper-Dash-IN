@@ -1041,6 +1041,17 @@
     <string name="action_wifi_on">Attiva il Wi-Fi</string>
     <string name="spoken_alerts_title">Avvisi vocali nell\'auricolare</string>
     <string name="spoken_alerts_sub">Pronuncia gli avvisi importanti nell\'auricolare del casco</string>
+    <string name="maps_only_title">Solo la mappa sul cruscotto</string>
+    <string name="maps_only_sub">Il cruscotto mostra la mappa, con comandi fissi del joystick</string>
+    <string name="maps_only">Mantiene sul cruscotto il ritaglio della mappa qualunque cosa mostri Android Auto, e dà al joystick comandi fissi; in modalità mappa, una pressione verso il basso riporta la mappa, tranne durante una chiamata (servono le autorizzazioni Telefono, nella schermata Autorizzazioni). REau tiene inoltre disattivate alcune impostazioni video e di aggiornamento, conserva le tue scelte e ti ricorda di fermare il server unità principale di Android Auto. Il ritaglio, il joystick e la velocità dati video cambiano subito; altre impostazioni possono attendere finché non spegni e riaccendi la proiezione.</string>
+    <string name="held_by_maps_only">Disattivato finché “%1$s” è attivo. La tua scelta viene conservata.</string>
+    <string name="held_updates">REau non cerca aggiornamenti finché “%1$s” è attivo. La tua scelta viene conservata.</string>
+    <string name="joystick_maps_only">“%1$s” è attivo. Il joystick usa comandi fissi; in modalità mappa, in basso apre la mappa. La pagina qui sotto è la tua, usata quando l\'opzione è disattivata.</string>
+    <string name="fit_maps_only">“%1$s” è attivo, quindi il ritaglio della mappa vale per tutte le schermate. Il tuo ritaglio per le altre schermate viene conservato.</string>
+    <string name="notif_title_stop_server">Arresta il server di Android Auto</string>
+    <string name="notif_text_stop_server">Il server unità principale di Android Auto resta attivo finché non lo arresti, non riavvii il telefono o Android Auto non si aggiorna. Per arrestarlo: impostazioni di Android Auto, ⋮ → Arresta server unità principale.</string>
+    <string name="fit_reset_text_maps">Cancella il tuo adattamento, ritaglio, zoom e margini della mappa e torna ai valori di fabbrica. Il DPI non cambia. Non si può annullare.</string>
+    <string name="fit_assistant_end_text_maps">Fatto. L\'adattamento della navigazione è già salvato. Controllalo sul cruscotto con la moto ferma. Per rifarlo, tocca Assistente di adattamento; tutti i controlli sono ancora qui sotto.</string>
     <string name="spoken_alerts">Pronuncia gli avvisi importanti con la voce di Android, nell\'auricolare del casco, come la voce della navigazione: il cruscotto sparito o bloccato e tornato, il telefono caldo, la batteria scarica e il Wi-Fi del telefono spento. Abbassa un momento la musica mentre parla e non ripete mai la stessa frase entro un minuto. Spento di default; le notifiche compaiono comunque, qualunque cosa tu scelga qui, e la voce dipende dal motore di sintesi vocale del telefono e dalle sue voci.</string>
     <string name="voice_dash_gone">Cruscotto disconnesso. Spegni la moto, aspetta 20 secondi, poi riaccendila.</string>
     <string name="voice_dash_back">Il cruscotto è tornato.</string>

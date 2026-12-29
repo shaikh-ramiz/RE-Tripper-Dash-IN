@@ -69,7 +69,7 @@ internal fun FitAssistantCard(s: REauSettings, change: (REauSettings) -> Unit, s
             )
         }
         Text(
-            stringResource(stepText(state.step)), Modifier.testTag("fit_assistant_text"),
+            stringResource(stepText(state.step, s.mapsOnly)), Modifier.testTag("fit_assistant_text"),
             style = MaterialTheme.typography.bodyMedium, color = colors.onSurface,
         )
         val missing = FitAssistant.navigationNote(s, screen)
@@ -139,9 +139,10 @@ private fun Note(text: String, tag: String) {
     Text(text, Modifier.testTag(tag), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-private fun stepText(step: FitAssistant.Step): Int = when (step) {
+/** The text of a [step]. With maps only the panel has no tabs, so the last step's variant names none. */
+internal fun stepText(step: FitAssistant.Step, mapsOnly: Boolean): Int = when (step) {
     FitAssistant.Step.START -> R.string.fit_assistant_start_text
     FitAssistant.Step.MANEUVER -> R.string.fit_assistant_maneuver_text
     FitAssistant.Step.SPEED -> R.string.fit_assistant_speed_text
-    FitAssistant.Step.END -> R.string.fit_assistant_end_text
+    FitAssistant.Step.END -> if (mapsOnly) R.string.fit_assistant_end_text_maps else R.string.fit_assistant_end_text
 }

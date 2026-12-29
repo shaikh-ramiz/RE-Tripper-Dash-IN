@@ -152,6 +152,8 @@ internal class AaReceiver(
         val onVideoSize: ((Int, Int) -> Unit)? = null,
         /** The distance of the last guidance given to [onNavigation] is to be taken as its maneuver's own ([SettledDistance]): on the same thread, after it. Null: nobody asks. */
         val onDistanceSettled: (() -> Unit)? = null,
+        /** What each session declares of the card area ([CardDeclaration]), read when it looks; it answers null with maps only off. Null: no declaration at all. */
+        val cardFrame: (() -> CardFrame?)? = null,
     )
 
     private val port = options.port
@@ -173,6 +175,7 @@ internal class AaReceiver(
     private val wakeOptions = options
     private val onVideoSize = options.onVideoSize
     private val onDistanceSettled = options.onDistanceSettled ?: {}
+    private val cardFrame = options.cardFrame
 
     // The dialling thread's own: where the last mutes came from (the USB or not), how far apart the next dials are, and whether the rider is asked for a repair.
     private val mutes = MuteTracker(usb, timing.unresponsiveRedialMs, timing.unresponsiveCapMs)
@@ -290,6 +293,11 @@ internal class AaReceiver(
      * is off, or no session is open.
      */
     fun freezeRecording(mark: Int): Boolean = MarkFreezer.keep(freezer, sentRecorder, freezeIo, mark)
+
+    /** The fit or the stream's area may have changed: the session in use declares the card area again if its insets did. */
+    fun cardAreaChanged() {
+        session?.cardArea?.changed()
+    }
 
     /**
      * The debug build's nudge for a frozen map ([AaNudge]): Android Auto's video focus is taken away and given back and a keyframe is asked for, through the transport's own
@@ -775,12 +783,15 @@ internal class AaReceiver(
                 AapMessageHandlerType(transport, config, endingNegotiation(transport, sink), onNavigation, microphone, cards, onAudio, onDistanceSettled)
             handler = reading
             val counted = AaStatsHandler(stats, reading)
+            transport.cardArea = cardFrame?.let { CardDeclaration(it, transport::send, { line -> AaLog.i(line) }) }
             transport.startReading(if (recorder == null) counted else RecordingHandler(recorder, counted))
             statsLine.scheduleWithFixedDelay({ AaLog.i(stats.windowLine()) }, timing.statsEveryMs, timing.statsEveryMs, TimeUnit.MILLISECONDS)
             // A keyframe request that had to wait (the storm guard, the compositor) goes out from here.
             statsLine.scheduleWithFixedDelay(transport::keyframeTick, KEYFRAME_TICK_MS, KEYFRAME_TICK_MS, TimeUnit.MILLISECONDS)
             session = transport
             sentRecorder = recorder
+            // A change that came before cardAreaChanged could reach this session.
+            transport.cardArea?.changed()
             // A change that came during the handshake (a session's values are read when it begins): it asks for a new session now, which waits for the picture.
             if (this.config != config) negotiation.request()
             // The focus was held or given back between the transport's making and here: the last word is the receiver's.

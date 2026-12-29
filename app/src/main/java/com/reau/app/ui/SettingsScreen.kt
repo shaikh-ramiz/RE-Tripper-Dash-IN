@@ -291,6 +291,12 @@ internal fun onDashRows(s: REauSettings, change: (REauSettings) -> Unit, pod: Bo
             change(s.copy(spokenAlerts = it))
         }
     },
+    // Maps only: read by the crop, the zoom and the joystick, so it counts at once.
+    ModeRow("maps_only", Serves.DASH) {
+        SettingSwitch(R.string.maps_only_title, R.string.maps_only_sub, R.string.maps_only, s.mapsOnly, "maps_only", now = true) {
+            change(s.copy(mapsOnly = it))
+        }
+    },
 ).forMode(pod)
 
 /** The joystick: its page, answering calls and Gemini. */

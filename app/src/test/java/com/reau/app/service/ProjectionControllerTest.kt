@@ -146,7 +146,7 @@ class ProjectionControllerTest {
     @Test
     fun `a retry due after twenty minutes without the dash stops the projection and tells the rider`() {
         var now = 0L
-        val c = ProjectionController(Recording(), { log += it }, { changes += it }, clock = { now }, onNoDashStop = { minutes -> calls += "noDashStopped $minutes" })
+        val c = ProjectionController(Recording(), { log += it }, { changes += it }, clock = { now }, onNoDashStop = { minutes, _ -> calls += "noDashStopped $minutes" })
         c.submit(Start)
         c.submit(AndroidAutoChanged(AaLinkState.ACTIVE))
         c.submit(DashChanged(DashLink.DROPPED))
@@ -165,7 +165,7 @@ class ProjectionControllerTest {
     fun `the limit comes from the settings when a retry falls due`() {
         var now = 0L
         var limitMs = 5 * 60_000L
-        val c = ProjectionController(Recording(), { log += it }, { changes += it }, clock = { now }, onNoDashStop = { minutes -> calls += "noDashStopped $minutes" }, noDashStopMs = { limitMs })
+        val c = ProjectionController(Recording(), { log += it }, { changes += it }, clock = { now }, onNoDashStop = { minutes, _ -> calls += "noDashStopped $minutes" }, noDashStopMs = { limitMs })
         c.submit(Start)
         c.submit(AndroidAutoChanged(AaLinkState.ACTIVE))
         c.submit(DashChanged(DashLink.DROPPED))

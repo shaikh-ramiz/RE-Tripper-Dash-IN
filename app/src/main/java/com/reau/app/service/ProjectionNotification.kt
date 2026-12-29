@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.SystemClock
 import com.reau.app.MainActivity
 import com.reau.app.R
+import com.reau.app.data.RideDiagnostics
 
 /**
  * The projection's ongoing notification: what it says for each headline ([contentFor]), and the notification
@@ -29,6 +30,7 @@ object ProjectionNotification {
     private const val ID_BATTERY_LOW = 5309
     private const val ID_AA_REPAIR = 5310
     private const val ID_PICTURE_QUESTION = 5311
+    private const val ID_SERVER_REMINDER = 5312
 
     /** The extra of the intent that opens [MainActivity] and, from there, Android Auto's settings: the tap on the notice of the guided repair. */
     const val EXTRA_OPEN_AA_SETTINGS = "com.reau.app.OPEN_AA_SETTINGS"
@@ -199,21 +201,51 @@ object ProjectionNotification {
         context.getSystemService(NotificationManager::class.java).cancel(ID_PICTURE_QUESTION)
     }
 
-    /** Told once, apart from the ongoing one (which goes with the service): the projection stopped because the dash (with [pod], the Tripper Pod) stayed gone. */
-    fun showStoppedNoDash(context: Context, minutes: Int, pod: Boolean = false) {
+    /** Told once, apart from the ongoing one (which goes with the service): the projection stopped because the dash (with [pod], the Tripper Pod) stayed gone.
+     * With [remind], the reminder to stop Android Auto's head unit server follows on a new line, shown when the notice is expanded.
+     */
+    fun showStoppedNoDash(context: Context, minutes: Int, pod: Boolean = false, remind: Boolean = false) {
         createChannel(context)
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE,
         )
         val words = if (pod) R.plurals.notif_text_no_pod_stopped else R.plurals.notif_text_no_dash_stopped
+        val sentence = context.resources.getQuantityString(words, minutes, minutes)
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setContentTitle(context.getString(R.string.notif_title_no_dash_stopped))
-            .setContentText(context.resources.getQuantityString(words, minutes, minutes))
+            .setContentText(sentence)
+            .apply { if (remind) setStyle(Notification.BigTextStyle().bigText(sentence + "\n" + context.getString(R.string.notif_text_stop_server))) }
             .setSmallIcon(R.drawable.ic_stat_reau)
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         context.getSystemService(NotificationManager::class.java).notify(ID_NO_DASH, notification)
+        if (remind) logStopNotice(context, StopNotice.IN_NO_DASH_NOTICE)
+    }
+
+    /**
+     * Told once at a stop of a run with maps only on: Android Auto's head unit server stays on until the rider stops it, and REau does not. One id, so a
+     * later stop replaces the notice; the tap opens Android Auto's settings.
+     */
+    fun showServerReminder(context: Context) {
+        createChannel(context)
+        val text = context.getString(R.string.notif_text_stop_server)
+        val notification = Notification.Builder(context, CHANNEL_ID)
+            .setContentTitle(context.getString(R.string.notif_title_stop_server))
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setSmallIcon(R.drawable.ic_stat_reau)
+            .setContentIntent(openAaSettings(context))
+            .setAutoCancel(true)
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(ID_SERVER_REMINDER, notification)
+        logStopNotice(context, StopNotice.OWN_NOTICE)
+    }
+
+    /** Android posts nothing for an app whose notifications are off: the ride log says which it was. */
+    private fun logStopNotice(context: Context, notice: StopNotice) {
+        val posted = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        RideDiagnostics.log("projection", EndOfProjection.logLine(notice, posted))
     }
 
     /** The channel of the notices to be heard (the dash hung): the projection's own is low importance, with no sound. */

@@ -155,8 +155,8 @@ class VolumeLockTest {
     @Test
     fun `the live sides turn the lock on with the switch, at the start and at each change, and a step of the call's stream lifts it`() {
         val live = File("src/main/java/com/reau/app/service/LiveSides.kt").readText()
-        assertTrue(live, "joystick.volumeLock.enabled = setup.settings.volumeCard" in live)
-        assertTrue(live, "joystick?.volumeLock?.enabled = settings.volumeCard" in live)
+        assertTrue(live, "joystick.volumeLock.enabled = setup.settings.volumeLockOn" in live)
+        assertTrue(live, "joystick?.volumeLock?.enabled = settings.volumeLockOn" in live)
         assertTrue(live, "if (change.stream == com.reau.app.phone.VolumeStream.CALL) joystick?.volumeLock?.clear()" in live)
         assertTrue(live, "com.reau.app.dash.VolumeCards.showMs(left)" in live)
         assertTrue(live, "joystick?.volumeLock?.leftMs(com.reau.app.util.MonotonicClock.nowMs())" in live)

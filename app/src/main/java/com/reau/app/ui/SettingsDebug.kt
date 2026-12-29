@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.reau.app.R
 import com.reau.app.settings.REauSettings
 import com.reau.app.ui.components.ActionsRow
+import com.reau.app.ui.components.HeldRow
 import com.reau.app.ui.components.Info
 import com.reau.app.ui.components.MsIcon
 import com.reau.app.ui.components.NavRow
@@ -187,14 +188,21 @@ private fun DeleteDialog(withRecordings: Boolean, onCancel: () -> Unit, onDelete
 
 /**
  * A switch with its short [title] and [sub], and the whole old text [long] behind its (i). [mode] is how an experimental line stands in the pod mode ([ExperimentalMode]): by default
- * [ExperimentalMode.PLAIN], the line as it always was.
+ * [ExperimentalMode.PLAIN], the line as it always was. [held] (maps only holds the setting): a [HeldRow] with no switch stands in its place.
  */
-@Suppress("LongParameterList") // the three texts, the value and its tag, the chip, how it stands, and what a tap hands over
+@Suppress("LongParameterList") // the three texts, the value and its tag, the chip, how it stands, whether it is held, and what a tap hands over
 @Composable
 internal fun SettingSwitch(
     title: Int, sub: Int, long: Int, checked: Boolean, tag: String, now: Boolean = false,
-    mode: ExperimentalMode = ExperimentalMode.PLAIN, onChange: (Boolean) -> Unit,
+    mode: ExperimentalMode = ExperimentalMode.PLAIN, held: Boolean = false, onChange: (Boolean) -> Unit,
 ) {
+    if (held) {
+        HeldRow(
+            stringResource(title), mapsOnlyText(R.string.held_by_maps_only), tag, Info(stringResource(title), stringResource(long)),
+            now = now && mode != ExperimentalMode.DASH_ONLY,
+        )
+        return
+    }
     // The dimmed line keeps its own line and adds "Only on the Tripper Dash" under it, and has no "NA HORA" chip (it counts for nothing in the pod mode).
     val line = when (mode) {
         ExperimentalMode.PLAIN -> stringResource(sub)

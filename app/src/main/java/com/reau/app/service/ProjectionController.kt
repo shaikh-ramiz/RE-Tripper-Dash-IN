@@ -12,15 +12,18 @@ import com.reau.app.util.MonotonicClock
  * A port that throws costs its own effect and a line in [log], never the rest of the step: the dash side starts
  * even if Android Auto's receiver could not. A [Ports.prepare] that throws counts as one that said no.
  */
-// Seven parameters: the ports and six optional hooks with defaults (the log, the state, the clock, the two stops, the quiet dash's wait); a holder class would only move them.
+// The ports and optional hooks with defaults (the log, the state, the clock, the two stops, the waits, the server reminder); a holder class would only move them.
 @Suppress("LongParameterList")
 class ProjectionController(
     private val ports: Ports,
     private val log: (String) -> Unit = {},
     private val onChange: (Projection) -> Unit = {},
     private val clock: () -> Long = MonotonicClock::nowMs,
-    /** The projection is stopping by itself after the dash stayed gone for too long: tell the rider, with the minutes it waited. */
-    private val onNoDashStop: (minutes: Int) -> Unit = {},
+    /**
+     * The projection is stopping by itself after the dash stayed gone for too long: tell the rider, with the minutes it waited; with [remind], the same
+     * notice also reminds him to stop Android Auto's head unit server.
+     */
+    private val onNoDashStop: (minutes: Int, remind: Boolean) -> Unit = { _, _ -> },
     /** The same for the Tripper Pod mode, with the Pod gone that long. */
     private val onNoPodStop: (minutes: Int) -> Unit = {},
     /** How long a gone dash is waited for, in milliseconds, read when a retry falls due (the rider's setting); 0 is as long as it takes. */
@@ -29,6 +32,10 @@ class ProjectionController(
     private val quietGraceMs: () -> Long = { 0L },
     /** The last sign of the rider ([PodRiderSigns]), read at each look at a Pod that is gone. */
     private val riderSignMs: () -> Long? = { null },
+    /** Whether maps only is on: read at a step that stops a run, and at no other ([EndOfProjection]). */
+    private val mapsOnly: () -> Boolean = { false },
+    /** A stop of a run, other than for no dash, with maps only on: remind the rider to stop Android Auto's head unit server. */
+    private val onServerReminder: () -> Unit = {},
 ) {
     /** What the effects do. The service implements them; a test records them. */
     @Suppress("TooManyFunctions") // one per effect, and the pod mode's two have empty defaults
@@ -94,9 +101,13 @@ class ProjectionController(
                 } ?: return
                 val step = ProjectionMachine.step(state, next, clock(), limitFor(next))
                 val changed = step.state != state
+                // Worked out against the state before the step; a setting that cannot be read reminds nobody.
+                var notice = StopNotice.NONE
+                guarded("the stop notice") { notice = EndOfProjection.notice(state, step, mapsOnly) }
                 state = step.state
                 if (changed) guarded("reporting the state") { onChange(step.state) }
-                step.effects.forEach(::carryOut)
+                step.effects.forEach { carryOut(it, remind = notice == StopNotice.IN_NO_DASH_NOTICE) }
+                if (notice == StopNotice.OWN_NOTICE) guarded("the server reminder") { onServerReminder() }
             }
         } finally {
             // Anything that gets out of the loop other than by finding the queue empty (an Error no port is asked to contain)
@@ -144,7 +155,7 @@ class ProjectionController(
 
     // Containing a port's failure, whatever it is, is what this class is for (see its comment).
     @Suppress("TooGenericExceptionCaught")
-    private fun carryOut(effect: ProjectionEffect) {
+    private fun carryOut(effect: ProjectionEffect, remind: Boolean) {
         if (effect == ProjectionEffect.Prepare) {
             val refusal = try {
                 ports.prepare()
@@ -176,7 +187,7 @@ class ProjectionController(
                     ports.startPod()
                 }
                 ProjectionEffect.StopPod -> letThePodGo()
-                is ProjectionEffect.NotifyNoDash -> notifyNoDash(effect)
+                is ProjectionEffect.NotifyNoDash -> notifyNoDash(effect, remind)
                 ProjectionEffect.StartVideo -> ports.startVideo()
                 ProjectionEffect.StopVideo -> ports.stopVideo()
                 is ProjectionEffect.RetryDashIn -> {
@@ -219,10 +230,11 @@ class ProjectionController(
         ports.stopPod()
     }
 
-    private fun notifyNoDash(effect: ProjectionEffect.NotifyNoDash) {
+    private fun notifyNoDash(effect: ProjectionEffect.NotifyNoDash, remind: Boolean) {
         val minutes = (effect.afterMs / 60_000).toInt()
         log("projection: no ${if (effect.pod) "Tripper Pod" else "dash"} for $minutes min, stopping by itself")
-        if (effect.pod) onNoPodStop(minutes) else onNoDashStop(minutes)
+        // The Pod's notice carries no reminder: the fork is for the Tripper Dash.
+        if (effect.pod) onNoPodStop(minutes) else onNoDashStop(minutes, remind)
     }
 
     @Suppress("TooGenericExceptionCaught") // as in carryOut

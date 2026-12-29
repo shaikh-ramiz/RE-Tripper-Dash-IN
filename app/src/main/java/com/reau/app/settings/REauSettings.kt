@@ -277,6 +277,12 @@ data class REauSettings(
      */
     val spokenAlerts: Boolean = false,
 
+    /**
+     * Maps only: the dash shows Android Auto's map crop whatever the screen, and the joystick has its own fixed page. `false` here; a new install reads
+     * [MAPS_ONLY_ON_NEW_INSTALL] from the store.
+     */
+    val mapsOnly: Boolean = false,
+
     /** The app menu's own fit; null, the apps'. */
     val menuFit: FitParams? = DEFAULT_MENU_FIT,
     /**
@@ -411,13 +417,13 @@ data class REauSettings(
     fun quietReactionInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && quietReaction
 
     /** Whether "Vídeo mais forte" is in force: the rider's choice ([strongerVideo]), in every build (it was the debug build's alone until the owner's decision of 18/12/2026); off, the video is the one of always. */
-    fun strongerVideoInUse(): Boolean = strongerVideo
+    fun strongerVideoInUse(): Boolean = strongerVideoInEffect
 
     /** Whether "Reagir à saída de vídeo parada" is in force: the rider's choice ([reactToStalledOutput]) in a debug build, where the row is; never in a release (the owner's authorization of 15/12/2026). */
-    fun stalledOutputReactionInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && reactToStalledOutput
+    fun stalledOutputReactionInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = debugBuild && reactToStalledOutputInEffect
 
     /** Whether "Conter quadros grandes" is in force: the rider's choice ([containBigFrames]), in every build (it was the debug build's alone until the owner's decision of 18/12/2026); off, a stream is exactly as it was. */
-    fun containBigFramesInUse(): Boolean = containBigFrames
+    fun containBigFramesInUse(): Boolean = containBigFramesInEffect
 
     /** Whether the Tripper Pod is the panel in force: the rider's choice ([tripperPod]) in a build that has the choice of the panel ([PanelChoice.enabled]: every build since 18/12/2026; the Dash until the rider chooses the Pod). */
     fun tripperPodInUse(debugBuild: Boolean = com.reau.app.BuildConfig.DEBUG): Boolean = PanelChoice.enabled(debugBuild) && tripperPod
@@ -463,6 +469,9 @@ data class REauSettings(
     /** The navigation apps' mapping: their own fit. */
     val navMapping: FrameFit.Mapping get() = mappingOf(navFit)
 
+    /** What Android Auto's card area is declared from: the map's fit, the one the dash shows with [mapsOnly]; null with it off, when nothing is declared. */
+    internal val cardFrame: com.reau.app.aa.CardFrame? get() = if (mapsOnly) com.reau.app.aa.CardFrame(navMapping, content) else null
+
     /**
      * The mapping for the screen Android Auto shows (com.reau.app.aa.AaScreens): two crops only, the navigation apps' (Waze, Google Maps)
      * and the rest's (the app menu and every other app, and a screen not known yet). With the automatic crop off ([autoCrop]) the screen does not
@@ -473,14 +482,21 @@ data class REauSettings(
         else -> mapping
     }
 
-    /** The screen everything but the crop takes Android Auto for with the automatic crop off ([autoCrop]): the map, so the ring, the joystick and the rest work as there; null with it on. */
-    val pinnedScreen: com.reau.app.aa.AaScreen? get() = if (autoCrop) null else com.reau.app.aa.AaScreen.NAV
+    /** The joystick page in use: the fixed one with [mapsOnly], the rider's saved one otherwise (never written by maps only). */
+    val joystickPage: com.reau.app.aa.JoystickBindings
+        get() = if (mapsOnly) com.reau.app.aa.JoystickBindings.MAPS_ONLY else com.reau.app.aa.JoystickBindings.decode(joystick)
+
+    /** Whether the joystick's 5 s volume lock exists: with the volume card, and never with [mapsOnly]. */
+    val volumeLockOn: Boolean get() = volumeCard && !mapsOnly
+
+    /** The screen everything but the crop takes Android Auto for with the automatic crop off ([autoCropInEffect]): the map, so the ring, the joystick and the rest work as there; null with it on. */
+    val pinnedScreen: com.reau.app.aa.AaScreen? get() = if (autoCropInEffect) null else com.reau.app.aa.AaScreen.NAV
 
     /** The screen whose crop is shown while the watch says [seen]: the chosen one ([fixedCrop]) with the automatic crop off. The crop, the mask and the fit's tab only. */
-    fun cropScreen(seen: com.reau.app.aa.AaScreen): com.reau.app.aa.AaScreen = if (autoCrop) seen else fixedCrop.screen
+    fun cropScreen(seen: com.reau.app.aa.AaScreen): com.reau.app.aa.AaScreen = if (autoCropInEffect) seen else fixedCropInEffect.screen
 
     /** Whether the touch that takes Android Auto's focus away may go with the watch saying [seen]: on the map, and never with the automatic crop off, when the map is only assumed. */
-    fun clearsFocusOn(seen: com.reau.app.aa.AaScreen): Boolean = autoCrop && seen == com.reau.app.aa.AaScreen.NAV
+    fun clearsFocusOn(seen: com.reau.app.aa.AaScreen): Boolean = autoCropInEffect && seen == com.reau.app.aa.AaScreen.NAV
 
     /**
      * Whether Android Auto is told REau takes its sound: with any mode that is not the phone only, whatever the browser switch says. The
@@ -501,7 +517,7 @@ data class REauSettings(
      */
     val aaConfig: AaConfig get() = AaConfig(
         density, AaMargins(marginW, marginH), navigation = maneuverData, touch = phoneTouch, audio = audioSinks,
-        media = dashMusic, phone = dashCaller, googleHeadUnit = googleHeadUnit,
+        media = dashMusic, phone = dashCaller, googleHeadUnit = googleHeadUnitInEffect,
         protocolMinor = if (aaNewProtocol) com.reau.app.aa.Messages.MINOR_NEWER else com.reau.app.aa.Messages.MINOR_DEFAULT,
     )
 
@@ -520,8 +536,12 @@ data class REauSettings(
     }
 
     /** Whether a running projection must be given a new [mapping] after these settings became [other]: the fit
-     *  and everything that places the picture (to adjust it while looking at the dash). */
-    fun refitNeeded(other: REauSettings): Boolean = com.reau.app.aa.AaScreen.entries.any { mappingFor(it) != other.mappingFor(it) }
+     *  and everything that places the picture (to adjust it while looking at the dash). A mode flip that changes the automatic crop in effect counts by
+     *  itself: with equal fits no mapping differs, but which screens are zoomed does. */
+    fun refitNeeded(other: REauSettings): Boolean {
+        val cropFlipped = mapsOnly != other.mapsOnly && autoCropInEffect != other.autoCropInEffect
+        return cropFlipped || com.reau.app.aa.AaScreen.entries.any { mappingFor(it) != other.mappingFor(it) }
+    }
 
     /**
      * What changed from these settings to [other], one "name: old -> new" per field (the log says which
@@ -594,7 +614,8 @@ data class REauSettings(
             // The reaction to a quiet dash is a debug build's too: a release reads, logs and stores it off.
             quietReaction = quietReactionInUse(debugBuild),
             // "Reagir à saída de vídeo parada" is a debug build's too: a release reads, logs and stores it off.
-            reactToStalledOutput = stalledOutputReactionInUse(debugBuild),
+            // The saved field, not the value in effect: what is stored keeps the rider's choice while maps only holds it off.
+            reactToStalledOutput = debugBuild && reactToStalledOutput,
             // "Vídeo mais forte", "Conter quadros grandes" and the Google head unit identity follow the rider's choice in every build.
             // The panel's type follows the rider's choice in every build (PanelChoice).
             tripperPod = tripperPodInUse(debugBuild),
@@ -754,6 +775,9 @@ data class REauSettings(
          * app's own (LiveSides.cardPicture).
          */
         const val DEFAULT_CARD = "android.resource://com.reau.app/drawable/grade_medicao"
+
+        /** What the store reads for [mapsOnly] with nothing kept, on a new install or an upgrade: this fork is maps only unless the rider says otherwise. */
+        const val MAPS_ONLY_ON_NEW_INSTALL = true
 
         /** The rider's own wallpaper picture: the copy [com.reau.app.card.WallpaperStore] keeps (a name, not an address: nothing of the rider's is in the settings). */
         const val OWN_CARD = "reau:wallpaper"

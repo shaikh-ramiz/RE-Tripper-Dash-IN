@@ -33,6 +33,7 @@ class SettingsInUseTest {
                 "logKeepDays=${if (com.reau.app.BuildConfig.DEBUG) 0 else 30} noDashStopMinutes=20 resumeAfterKill=${com.reau.app.BuildConfig.DEBUG} quietReaction=${com.reau.app.BuildConfig.DEBUG} strongerVideo=${com.reau.app.BuildConfig.DEBUG} containBigFrames=${com.reau.app.BuildConfig.DEBUG} reactToStalledOutput=${com.reau.app.BuildConfig.DEBUG} googleHeadUnit=${com.reau.app.BuildConfig.DEBUG} tripperPod=false videoEncoder=PHONE " +
                 "answerCalls=true phoneTouch=true dashMusic=true dashCaller=true aaNewProtocol=true " +
                 "gemini=true joystickProfile=FULL actionEcho=true joystickLegend=false volumeCard=true callCard=true clearAaFocus=true dashMask=true spokenAlerts=false " +
+                "mapsOnly=false " +
                 "statsOverlay=false buttonOverlay=false fpsTestCard=false fpsTestCardFps=6 dashPhoneStatus=true dashAlbumArt=true maneuverRing=false dashWeather=true infoRing=true infoRingData=2047 infoRingCarousel=true infoRingSeconds=7 infoRingInPlace=false infoTitle=true webView=false webTouch=false webAudio=PHONE " +
                 "videoFrame=528x304 lockMode=false",
             SettingsInUse.line(REauSettings()),

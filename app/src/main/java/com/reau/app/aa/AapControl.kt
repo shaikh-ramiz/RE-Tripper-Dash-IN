@@ -66,7 +66,7 @@ internal class AapControlMedia(
                 return microphoneRequest(req.open, message.channel)
             }
             Media.MsgType.MEDIA_MESSAGE_UPDATE_UI_CONFIG_REPLY_VALUE -> {
-                AaLog.i("RX: Update UI Config Reply received.")
+                AaLog.i(CardDeclaration.replyLine(message))
                 return 0
             }
             Media.MsgType.MEDIA_MESSAGE_ACK_VALUE -> return 0
@@ -122,6 +122,7 @@ internal class AapControlMedia(
                 AaLog.i("Video channel set up → sending VideoFocus GAIN")
                 aapTransport.send(VideoFocusEvent(gain = true, unsolicited = true))
             }
+            aapTransport.cardArea?.videoReady()
         }
         return 0
     }
