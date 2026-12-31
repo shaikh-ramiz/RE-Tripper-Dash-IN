@@ -197,9 +197,24 @@ class CardAreaTest {
         assertEquals("card area: reply unreadable", CardDeclaration.replyLine(broken))
     }
 
+    private fun source(path: String) = java.io.File("src/main/java/com/reau/app/$path").readText()
+
+    @Test
+    fun `MFIX-TC-67 sessions get the shipped switch, and only the card area tells Android Auto about its layout`() {
+        // Source text: it shows what the code says, not what Android Auto draws (MFIX-CR-7).
+        assertTrue(
+            "the receiver passes no switch of its own",
+            "CardDeclaration(it, transport::send, { line -> AaLog.i(line) })" in source("aa/AaReceiver.kt"),
+        )
+        val layoutWords = listOf("UpdateUiConfigRequest", "ContentInsets")
+        val builders = listOf("main", "debug", "release")
+            .flatMap { java.io.File("src/$it").walk().filter { file -> file.extension == "kt" }.toList() }
+            .filter { file -> file.readText().let { text -> layoutWords.any { it in text } } }
+        assertEquals(listOf("CardArea.kt"), builders.map { it.name })
+    }
+
     @Test
     fun `MFIX-TC-32 the session, the receiver and the projection are wired to the declaration`() {
-        fun source(path: String) = java.io.File("src/main/java/com/reau/app/$path").readText()
         val control = source("aa/AapControl.kt")
         val setup = control.substringAfter("private fun mediaSinkSetupRequest(").substringBefore("private fun mediaSinkStopRequest(")
         assertTrue("after the focus grant", setup.indexOf("VideoFocusEvent(gain = true") in 0 until setup.indexOf("aapTransport.cardArea?.videoReady()"))
