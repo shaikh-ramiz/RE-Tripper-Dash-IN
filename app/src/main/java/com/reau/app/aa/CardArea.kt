@@ -7,8 +7,11 @@ import com.reau.app.aa.proto.Media
 import com.reau.app.video.FrameFit
 import com.reau.app.video.RectPx
 
-/** Whether the card area is declared at all: off, one rebuild ships without it, should the dash show that it does harm or nothing. */
-const val CARD_DECLARATION = true
+/**
+ * Whether the card area is declared at all. Off: on the bike, a build with it on showed Android Auto's wallpaper on the dash and no map. The declaration is the likely
+ * cause, not a proven one (MFIX-CR-7). Message cards may show on the dash without it.
+ */
+const val CARD_DECLARATION = false
 
 /** What a declaration is made of: the navigation's fit [shown] and the [content] area it takes the picture from, both in the pixels of Android Auto's frame. */
 internal data class CardFrame(val shown: FrameFit.Mapping, val content: RectPx)

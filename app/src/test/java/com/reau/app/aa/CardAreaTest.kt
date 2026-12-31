@@ -162,12 +162,28 @@ class CardAreaTest {
 
     @Test
     fun `MFIX-TC-32 with the code switch off nothing is sent`() {
-        assertTrue("the switch ships on", CARD_DECLARATION)
+        assertFalse("the switch ships off (MFIX-CR-7)", CARD_DECLARATION)
         val told = declaration(enabled = false) { mapsOn }
         told.videoReady()
         told.changed()
         assertTrue(sent.isEmpty())
         assertEquals(listOf("card area: off by switch"), lines)
+    }
+
+    @Test
+    fun `MFIX-TC-32 as shipped, with maps only on, neither factory crop sends a request`() {
+        for (fit in listOf(REauSettings.DEFAULT_NAV_FIT, LeftHandNavFit.LEFT_HAND_FIT)) {
+            for (area in listOf(DashConfig.VIDEO_FRAME, DashConfig.FULL_FRAME)) {
+                lines.clear()
+                val settings = mapsOn.copy(navFit = fit, videoFrame = area.id)
+                // No switch is passed: this is the shipped constant, as a session gets it.
+                val told = CardDeclaration({ settings.cardFrame }, { sent += it }, { lines += it })
+                told.videoReady()
+                told.changed()
+                assertTrue("$fit in $area", sent.isEmpty())
+                assertEquals("$fit in $area", listOf("card area: off by switch"), lines)
+            }
+        }
     }
 
     @Test

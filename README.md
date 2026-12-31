@@ -1,14 +1,14 @@
 > [!IMPORTANT]
-> **Unofficial fork.** This is a modified version of [REau](https://github.com/Murkiriel/reau) 0.5.0, changed on 29 December 2026. REau's author did not make, check or approve it. Please do not report this fork's problems to REau.
+> **Unofficial fork.** This is a modified version of [REau](https://github.com/Murkiriel/reau) 0.5.0, changed from 29 to 31 December 2026. REau's author did not make, check or approve it. Please do not report this fork's problems to REau.
 >
 > **What this fork changes.** It adds a switch, "Maps only on the dash", which is on by default:
 > - The dash keeps the map's crop, whatever Android Auto shows.
 > - The joystick has fixed controls. In media mode: previous and next song, volume, play and pause. In map mode: zoom with left and right, and down brings the map back, except during a call.
 > - Some video, crop and update settings are held off. Your own choices are kept for when you turn the switch off.
 > - When the projection stops, a notification reminds you to stop Android Auto's head unit server yourself.
-> - Android Auto is asked to keep its cards below the part of the map the dash shows. Whether it does is not known yet.
+> - Android Auto's message cards may still show on the map. An earlier version asked Android Auto to keep them below it; with that version the dash showed a blurred wallpaper instead of the map, so the request is now switched off.
 >
-> **Testing.** The automated tests pass. The changes have not yet been confirmed on a real dash or on the road. Try them with the bike parked first, and use them at your own risk.
+> **Testing.** The automated tests pass. One test run of this version with a real dash went well. Most checks on the bike are still to be done. Try them with the bike parked first, and use them at your own risk.
 >
 > **Downloads.** This fork publishes no APK. The website, download and Instagram links below belong to the official REau, which does not have these changes.
 >
